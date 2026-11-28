@@ -558,9 +558,9 @@ declare module 'neurex' {
 
         /**
         * The `maxPooling` is use for downsampling operation that reduces the spatial dimensions of an input tensor by taking the maximum value over a defined sliding window
-        * @param {Array<Number>} poolSize determines the pool size window
-        * @param {Number} strides It determines how much the pool window slides across the input tensor. Default is `1`
-        * @param {String} padding `same` or `valid`. Default is `same`
+        * @param {Array<Number>} poolSize determines the pool size window. Default is `[2, 2]`
+        * @param {Number} strides It determines how much the pool window slides across the input tensor. Default is `2`
+        * @param {String} padding `same` or `valid`. Default is `valid`
         * @returns {Object} The max pooling layer configuration
         * @throws {Error} if any of the values are 0s or negative for the pool size and strides or the padding is invalid
         */

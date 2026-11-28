@@ -229,7 +229,7 @@ class Layers {
      *
      * `maxPooling` is use for downsampling operation that reduces the spatial dimensions of an input tensor by taking the maximum value over a defined sliding window
      */
-    maxPooling(poolSize, strides = 1, padding = "same") {
+    maxPooling(poolSize = [2, 2], strides = 2, padding = "valid") {
         try {
             if (!poolSize || poolSize.length < 2) {
                 throw new Error(errFlags.ARGUMENT_NULL_OR_UNDEFINED);
