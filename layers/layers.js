@@ -10,7 +10,6 @@
  */
 
 const activation = require('../core/bindings/entry');
-const UUID = require('crypto');
 
 // import modular functions of different layers.
 const errFlags = require('../err_flags');
@@ -51,7 +50,8 @@ class Layers {
      * @returns {Object} The reshape layer object configuration
     */
     reshape(targetShape = [28, 28, 3]) {
-        if (targetShape.some(n => !n || n <= 0)) {
+        
+        if (typeof targetShape !== "string" && targetShape.some(n => !n || n <= 0)) {
             console.error(`[ERROR]------- Values should never be 0, null or a negative value.`);
             throw new Error(errFlags.NEGATIVE_NUMBER_ARGUMENT);
         }   
@@ -60,7 +60,6 @@ class Layers {
             layer_name: 'Reshape',
             targetShape: targetShape,
             isParametric: false,
-            layerID: UUID.randomUUID(),
             initParams: (size, shape, layer_data) => reshaper.initParams(size, shape, layer_data),
             feedforward: (data) => reshaper.feedforward(data),
             getOutputLayerDelta: () => {  throw new Error('[ERROR]------- reshape cannot be an output layer') },

@@ -513,7 +513,7 @@ declare module 'neurex' {
 
         /**
          * The `reshape` changes the dimensions (shape) of the data passing through it without changing the data values. This acts as the `connector` to bridge data from different layers (e.g: from connected layer to convolutional layer). 
-         * @param targetShape specify the target shape for the data to be reshape. Default is `[28, 28, 3]`
+         * @param {*} targetShape specify the target shape for the data to be reshape. You can also pass a `string` reshape name like 'flatten'. Default is `[28, 28, 3]`
          * @returns {Object} The reshape layer object configuration
          */
         reshape(targetShape: number[]): object;

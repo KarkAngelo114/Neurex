@@ -121,7 +121,7 @@ class Neurex {
         }
 
         const COLS = [
-            { title: 'Layer (type)', width: 30 },
+            { title: 'Layer (type)', width: 40 },
             { title: 'Output Shape', width: 26 },
             { title: 'Activation',   width: 14 },
             { title: 'Parameters',   width: 20 },
@@ -164,7 +164,12 @@ class Neurex {
 
             const indentation = insideResidual && !isResidualStart && !isResidualEnd ? "  |__": "";
 
-            const displayName = indentation + layerType;
+            let displayName = indentation + layerType;
+
+            if (layerType === "Reshape" && typeof layer.targetShape === "string") {
+                displayName += ` (${layer.targetShape})`;
+            }
+
             const outputShape = `(${layer.outputShape.join(' x ')})`;
             const activation = activationName || 'None';
             const params = `${paramCount.toLocaleString()} ${
