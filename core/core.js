@@ -255,7 +255,8 @@ class Neurex {
             "learning_rate":this.learning_rate,
             "input_size":this.input_size,
             "input_shape":this.input_shape,
-            "output_size":this.output_size,
+            "output_shape":this.layers[this.layers.length - 1].outputShape,
+            "output_size":this.layers[this.layers.length - 1].outputShape.reduce((a, b) => a * b, 1),
             "num_layers":this.num_layers,
             "layers": this.layers.map(layer => ({
                 layer_name: layer.layer_name,
@@ -406,6 +407,7 @@ class Neurex {
             this.learning_rate = modelData?.learning_rate;
             this.input_size = modelData?.input_size;
             this.output_size = modelData?.output_size;
+            this.output_shape = modelData?.output_shape;
             this.num_layers = modelData?.num_layers;
             this.input_shape = modelData?.input_shape;
             
@@ -529,6 +531,22 @@ class Neurex {
         this.#buildSingle(layer_data);
 
         this.lastLayerObject = this.layers[this.layers.length - 1];
+    }
+
+    /**
+     * 
+     * @returns {Object} returns the sequential model
+     */
+    get_model_config() {
+        return {
+            neurex_version: version,
+            modelID: this.modelID,
+            input_shape:this.input_shape,
+            input_size:this.input_size,
+            output_shape: this.layers[this.layers.length - 1].outputShape,
+            output_size: this.layers[this.layers.length - 1].outputShape.reduce((a, b) => a * b, 1),
+            model: this.layers,
+        };
     }
 
     /**
@@ -1074,9 +1092,6 @@ class Neurex {
             const current_layer = this.layers[layer_index];
             const next_layer    = this.layers[layer_index + 1];
 
-            // if freeze weights is enabled, skip trainable layers whose `.freezeWeights` attribute is true
-            if (current_layer.freezeWeights || next_layer.freezeWeights) continue;
-
             // data to dispatch for delta projection
             const backpropObjectData = {
                 delta: current_delta,
@@ -1156,10 +1171,12 @@ class Neurex {
 
     zeroGrads() {
         for (const layer of this.layers) {
-            if (layer.weights instanceof Float32Array && !layer.freezeWeights) {
-                layer.weightGrads.fill(0);
+            if (layer.weights instanceof Float32Array) {
+                if (layer.weightGrads instanceof Float32Array) {
+                    layer.weightGrads.fill(0);
+                }
 
-                if (layer.useBias) {
+                if (layer.useBias && layer.biasGrads instanceof Float32Array) {
                     layer.biasGrads.fill(0);
                 }
             }
@@ -1176,10 +1193,6 @@ class Neurex {
             this.layers.forEach((layer_data) => {
                 // each layer must have an UUID
                 layer_data.layerID = UUID.randomUUID();
-                if (!layer_data?.layerID) {
-                    console.error(`${color.red}[ERROR]${color.reset} Layer ${layer_data?.layer_name || "Custom Layer"} has no unique ID. Ensure that you return "layerID" as a property of a layer.`);
-                    throw new Error(errFlags.NO_LAYER_UNIQUE_ID_ERR);
-                }
                 
                 if (layer_data.layer_name === "Residual Start") {
                     if (this.insideResidual) {
@@ -1240,12 +1253,6 @@ class Neurex {
     #buildSingle(layer_data) {
         let prevLayer = this.layers[this.layers.length -1]; // get the last layer from the stack
         layer_data.layerID = UUID.randomUUID();
-
-        // each layer must have an UUID
-        if (!layer_data?.layerID) {
-            console.error(`${color.red}[ERROR]${color.reset} Layer ${layer_data?.layer_name || "Custom Layer"} has no unique ID. Ensure that you return "layerID" as a property of a layer.`);
-            throw new Error(errFlags.NO_LAYER_UNIQUE_ID_ERR);
-        }
 
         if (layer_data.layer_name === "Residual Start") {
             if (this.insideResidual) {

@@ -315,6 +315,11 @@ declare module 'neurex' {
         * @returns tensor input shape as [H, W, C]
         */
         getTensorShape(): Number[];
+        
+        /**
+         * @returns {Object} returns model metadata and the sequential model
+         */
+        get_model_config(): Object;
 
         /**
         * Get the input size
