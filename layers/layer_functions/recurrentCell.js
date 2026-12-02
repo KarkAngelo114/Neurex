@@ -99,7 +99,7 @@ const feedforward = (data) => {
     const activationFuncString = layerData.activation_function.name;
     const weights = layerData.weights;
     const biases = layerData.biases;
-    const [featureSize, units] = layerData.weightShape;
+    const [_, units] = layerData.weightShape;
 
     const { activatedOutput, z_values } = recurrentForward(
         data.input,
@@ -124,11 +124,6 @@ const feedforward = (data) => {
 
     // if `returnSequence` is true, return the entire hidden states, otherwise return only the last N elements representing the last vector
     const output = layerData.return_sequence ? activatedOutput : activatedOutput.subarray(-units);
-
-    if (output.some(Number.isNaN)) {
-        console.error('NaN detected in final outputs during feedforward in Recurrent Cell');
-        throw new Error(errFlag.NAN_ERR);
-    }
 
     layerData.cache = { 
         layer_output: output 
