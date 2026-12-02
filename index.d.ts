@@ -267,6 +267,8 @@ declare module 'neurex' {
         trainingFeatureSize?: number;
         /** optimizer to use. Once set, it by will use the optimizer you've set in this option rather on the `configure()` */
         optimizer?: (params: any) => Function;
+        /** learning rate value */
+        learning_rate?: number
     }
 
     /**
@@ -327,12 +329,6 @@ declare module 'neurex' {
         * @returns the input size equivalent of number of features as innput
         */
         getInputSize(): Number;
-
-        /**
-         * get the task type. Can be use to identify what model is trained on and what it is trained for
-         * @returns the task type: regression | multi_class_classification | binary_classification
-         */
-        get_task_type(): String;
 
         /**
         * @method get_miscellaneous_data
@@ -1150,11 +1146,12 @@ declare module 'neurex' {
     export namespace backend {
         /**
          * This function sets the compute backend. The backend you set will determine what will be use across training. 
-         * @param {string} type sets the compute backend shared across all trainings. `cpu`, `pure-js`, `opencl`. Deault is `cpu`.
-         * @param {boolean} findBestDevice lets you find the best compute device. Default value is `true`. Applies only for vendor-agnostic platforms (like `OpenCL`). Setting this to `false` will use the first detected device by the platform provider in it's device list. This means that it can use an iGPU for compute, which is not recommended.
+         * @param {string} type sets the compute backend shared across all trainings. `cpu`, `pure-js`, `opencl`. Deault is `cpu`
          */
-        export function setComputeBackend(type: backendType, findBestDevice: boolean): void;
+        export function setComputeBackend(type: backendType): void;
+    }
 
+    export namespace devices {
         /**
          * Performs a dedicated device detection in OpenCL. Returns a boolean value only. If returned `true`, then there's a dedicated compute device to offload calculation on, otherwise, returns `false` if none.
          * @returns {boolean}

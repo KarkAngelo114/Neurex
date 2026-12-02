@@ -20,4 +20,5 @@ export const {
     tensors, // tensor namespace
     utils, // utils namespace
     backend, // backend namespace
+    devices, // devices namespace
 } = pkg;

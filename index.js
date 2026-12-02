@@ -92,7 +92,9 @@ module.exports= {
         OpenCL_detectGPU,
     },
     backend: {
-        setComputeBackend,
+        setComputeBackend
+    },
+    devices: {
         OpenCLFindDedicatedDevice
     }
 }
