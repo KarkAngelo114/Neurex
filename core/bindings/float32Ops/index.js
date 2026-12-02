@@ -776,7 +776,7 @@ const recurrentMatMul = (input, prevHiddenState, weightShape, input_weights, rec
     return output;
 }
 
-const recurrentForward = (input, weightShape, weights, biases, seqLen, returnSequence, activationFunc) => {
+const recurrentForward = (input, weightShape, weights, biases, seqLen, activationFunc) => {
 
     // map activation function string to the activation functions above
     const activationFunction = {
@@ -818,14 +818,9 @@ const recurrentForward = (input, weightShape, weights, biases, seqLen, returnSeq
         all_hidden_states.set(hidden_state, t * units);
     }
 
-    // if `returnSequence` is true, return the entire hidden states, otherwise return only the last N elements representing the last vector
-    const finalOutput = returnSequence ? all_hidden_states : all_hidden_states.subarray(-units);
-    const final_z_values = all_z_values;
-
-
     return {
-        activatedOutput: finalOutput,
-        z_values: final_z_values
+        activatedOutput: all_hidden_states,
+        z_values: all_z_values
     }
 
 }

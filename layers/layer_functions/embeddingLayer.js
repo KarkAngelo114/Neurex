@@ -114,6 +114,7 @@ const applyDerivativeAndComputeGradients = (data) => {
     };
 
     layerData.weightGrads = accumulatedGrads;
+    layerData.biasGrads = createTensorBuffer([layerData.vocabSize], {prefilledWith:"zeroes"}).data;
 
     return deltas;
 
