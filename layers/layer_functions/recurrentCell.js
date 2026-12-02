@@ -108,7 +108,6 @@ const feedforward = (data) => {
         layerData.weightShape,
         seqLen,
         activationFuncString,
-        layerData.return_sequence,
         modelID,
         layerID
     );

@@ -641,7 +641,7 @@ const MaxPoolDelta = (delta, indices, h, w, d, modelID, layerID) => functions.Ma
  * @param {String} layerID 
  * @returns {{activatedOutput: Float32Array, z_values: Float32Array}}
  */
-const recurrentForward = (input, weights, biases, weightShape, seqLen, activationFunc, modelID, layerID) => float32_Modules.recurrentForward(
+const recurrentForward = (input, weights, biases, weightShape, seqLen, activationFunc, modelID, layerID) => functions.recurrentForward(
     input,
     weightShape,
     weights,
