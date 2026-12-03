@@ -10,9 +10,7 @@ export const {
     templates, // templates namespace
     gradientNormalizers, // gradient normalizers namespace
     schedulers, // schedulers namespace
-    lossLandscapeVisualizer,
-    lossVisualizer,
-    modelVisualizer,
+    applications, // applications namespace
     optimizers, // optimizers namespace
     preprocesors, // preprocessors namespace
     math, // math namespace

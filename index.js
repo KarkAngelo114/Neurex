@@ -21,6 +21,7 @@ const { clipGradient } = require('./normalizers');
 const { mnist_digits } = require('./applications/datasets');
 const { createTensorBuffer } = require('./utils/utils');
 const { setComputeBackend, OpenCLFindDedicatedDevice } = require('./gpu/modeSelector');
+const { LiteVGGNet } = require('./applications/models');
 
 
 
@@ -30,9 +31,16 @@ module.exports= {
     MinMaxScaler,
     Annotator,
     Layers,
-    lossVisualizer,
-    lossLandscapeVisualizer,
-    modelVisualizer,
+    applications: {
+        models: {
+            LiteVGGNet
+        },
+        visualizers: {
+            lossLandscapeVisualizer,
+            lossVisualizer,
+            modelVisualizer
+        }
+    },
     templates: {
         simpleNeuralNetwork,
         simpleCNN,

@@ -15,7 +15,7 @@
  * // CommonJS
  * const nrx = require('neurex');
  *
- *
+
  * @module neurex
  * 
  */
@@ -324,6 +324,12 @@ declare module 'neurex' {
         get_model_config(): Object;
 
         /**
+        * 
+        * @param {Object} model sets the model config. 
+        */
+        set_model_config(model: object): void;
+
+        /**
         * Get the input size
         * 
         * @returns the input size equivalent of number of features as innput
@@ -491,10 +497,10 @@ declare module 'neurex' {
 
     /**
      * The `Layers` class acts as a factory for generating neural network layer configurations.
-     * * Instead of holding network state directly, it provides a suite of callable builder methods. 
+     * Instead of holding network state directly, it provides a suite of callable builder methods. 
      * Each method returns a structured configuration object containing the parameters, feedforward, 
      * and backpropagation logic for that specific layer type. 
-     * * These configurations are designed to be stacked sequentially inside an array and passed 
+     * These configurations are designed to be stacked sequentially inside an array and passed 
      * directly to `sequentialBuild()` to construct your model architecture.
      *
      * @class
@@ -900,7 +906,6 @@ declare module 'neurex' {
         export function jaccard(arr1: any[], arr2: any[]): Number;
     }
 
-
     /**
      * provides some predefined network templates which can be drop in the `sequentialBuild()`. The templates doesn't have input layer nor a predefined output layer so that you can add your own.
      * The templates returns an array of layer configuration objects.
@@ -1054,11 +1059,6 @@ declare module 'neurex' {
         export function RMSprop(decayRate: number, epsilon: number): Function;
     }
 
-    /**
-     * The `lossVisualizer` is built in application for visualizing training progress. Keep track of loss and accuracy (if present) in a moving graph.
-     */
-    export function lossVisualizer(): Object;
-
 
     export interface lossLandscapeOption {
         /** re-render the loss landscape every N epoch. */
@@ -1066,15 +1066,36 @@ declare module 'neurex' {
     }
 
     /**
-     * 
-     * @param {Object} options config object
+     * `applications` namespace.
      */
-    export function lossLandscapeVisualizer(options: lossLandscapeOption): Object;
+    export namespace applications {
+        export namespace models {
+            /** 
+             * Loads a pretrained `LiteVGGNet` model 
+             * @async
+             * @param {boolean} freezeWeights boolean state that allows you to freeze pretrained parameters of the model.
+            */
+            export function LiteVGGNet(freezeWeights: boolean): Object;
+        }
 
-    /**
-     * a visualizer tool that visualize model architecture and parameters
-     */
-    export function modelVisualizer(): Object;
+        export namespace visualizers {
+            /**
+            * The `lossVisualizer` is built in application for visualizing training progress. Keep track of loss and accuracy (if present) in a moving graph.
+            */
+            export function lossVisualizer(): Object;
+
+            /**
+            * 
+            * @param {Object} options config object
+            */
+            export function lossLandscapeVisualizer(options: lossLandscapeOption): Object;
+
+            /**
+            * a visualizer tool that visualize model architecture and parameters
+            */
+            export function modelVisualizer(): Object;
+        }
+    }
 
     /**
      * The `datasets` namespace allows you to use functions that fetches dataset from an external source.

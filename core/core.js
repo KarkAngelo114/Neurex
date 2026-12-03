@@ -321,8 +321,7 @@ class Neurex {
      * @param {Object} options an object argument to pass to this function for loading model
      */
     async loadSavedModel(model, options) {
-
-        const showLog = options?.showLog || true;
+        const showLog = options?.showLog ? true : false;
         const freezeWeights = options?.freezeWeights || false;
         try {
             if (!model) {
@@ -543,10 +542,26 @@ class Neurex {
             modelID: this.modelID,
             input_shape:this.input_shape,
             input_size:this.input_size,
-            output_shape: this.layers[this.layers.length - 1].outputShape,
-            output_size: this.layers[this.layers.length - 1].outputShape.reduce((a, b) => a * b, 1),
+            output_shape: this.layers[this.layers.length - 1]?.outputShape || null,
+            output_size: this.layers[this.layers.length - 1]?.outputShape.reduce((a, b) => a * b, 1) || null,
             model: this.layers,
         };
+    }
+
+    /**
+     * 
+     * @param {Object} model sets the model config. 
+     */
+    set_model_config(model) {
+        this.modelID = model.modelID;
+        this.layers = model.model;
+        this.output_shape = model.output_shape;
+        this.output_size = model.output_size;
+        this.input_shape = model.input_shape;
+        this.input_size = model.input_size;
+        this.num_layers = model.model.length;
+
+        this.#recalculateShape();
     }
 
     /**

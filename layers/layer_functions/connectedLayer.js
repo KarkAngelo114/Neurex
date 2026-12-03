@@ -113,7 +113,6 @@ const getOutputLayerDelta = (data) => {
     const storedOutput = layerObj.cache.layer_output;
     const layerID = layerObj.layerID;
 
-
     let dActivation = activation.derivatives[layerObj.activation_function.name];
     let dOutputLayer = new Float32Array(preds.length); 
 
