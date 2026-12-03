@@ -838,13 +838,7 @@ const recurrentBackward = (
     returnSequence,
     deltaAlreadyIncludesActivationDerivative = false
 ) => {
-    const activationDerivative = {
-        "relu": DReLu,
-        "sigmoid": DSigmoid,
-        "tanh": DTanh,
-        "linear": DLinear,
-        "softmax": DSoftmax
-    };
+
     const activation = {
         "relu": Relu,
         "sigmoid": Sigmoid,

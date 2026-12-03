@@ -682,7 +682,7 @@ const recurrentBackward = (
     deltaAlreadyIncludesActivationDerivative = false,
     modelID,
     layerID,
-) => float32_Modules.recurrentBackward(
+) => functions.recurrentBackward(
     delta,
     input,
     zValues,
