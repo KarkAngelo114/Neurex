@@ -271,6 +271,17 @@ declare module 'neurex' {
         learning_rate?: number
     }
 
+    export interface traininngOptions {
+        /** loss function to use */
+        loss: () => Function;
+        /** training epoch */
+        epoch: number;
+        /**  shuffles training data per epoch. Default value is `false`*/
+        shuffle?: boolean,
+        /** mini batch sizing */
+        batchSize?: number 
+    }
+
     /**
      * 
      * Automate annotations with `Annotator` module
@@ -410,17 +421,14 @@ declare module 'neurex' {
         * @method train starts the model training.
         * @param {Array<Array<number>>} trainX The input training data. Each element is an array representing a single sample's features.
         * @param {Array<Array<number>>} trainY The target values (ground truth) corresponding to each sample in trainX.
-        * @param {string} loss loss function to use: mse, mae, binary_cross_entropy, categorical_cross_entropy, sparse_categorical_cross_entropy
-        * @param {Number} epoch the number of training iteration
-        * @param {Number} batch_size mini batch sizing
-        * @param {boolean} shuffle shuffles training data per epoch. Default value is `true`
+        * @param {traininngOptions} trainingOptions training option parameter
         * @throws {Error} Throws an error if any required parameter is missing.
         * @returns Progress of every epoch can be print in the console.
         * 
         * @example
         * // Example usage:
         * 
-        * const {Neurex, Layers} = require('neurex');
+        * const {Neurex, Layers, losses} = require('neurex');
         * const model = new Neurex();
         * const layer = new Layers();
         *
@@ -431,11 +439,16 @@ declare module 'neurex' {
         *    layer.connectedLayer(2, "softmax")
         * ]);
         *
-        * model.train(X_train, Y_train, 'categorical_cross_entropy', 2000, 12);
+        * model.train(X_train, Y_train, {
+        *    loss: losses.CategoricalCrossEntropy(),
+        *    epoch: 1000,
+        *    batchSize: 12,
+        *    shuffle: true
+        * });
         * 
         * 
         */
-        train(trainX: number[][], trainY: number[], loss: string, epoch: number, batch_size: number, shuffle: boolean): void;
+        train(trainX: number[][], trainY: number[], trainingOptions: traininngOptions): void;
 
         /**
         * Runs a forward pass to produce predictions
@@ -1178,5 +1191,21 @@ declare module 'neurex' {
          * @returns {boolean}
          */
         export function OpenCLFindDedicatedDevice(): boolean;
+    }
+
+    /** contains loss function modules used to measure how far a model from its predictions towards target values */
+    export namespace losses {
+        /**
+         * `SparseCategoricalCrossEntropy` is a multi-class classification loss function that expects integer class labels (like `0`, `1`, `2`) instead of one-hot encoded vectors (like `[1, 0, 0]`, `[0, 1, 0]`, `[0, 0, 1]`)
+         * @function
+         * @param {Number} ignore_index is an integer parameter that specifies a target class value to exclude from loss and gradient calculations.
+         */
+        export function SparseCategoricalCrossEntropy(ignore_index: number): Object;
+
+        /**
+         * `CategoricalCrossEntropy` is a loss function used for multi-class classification when labels are one-hot encoded. It measures how far your model's predicted class probabilities are from the true target distribution, penalizing low confidence on the right class.
+         * @function
+         */
+        export function CategoricalCrossEntropy(): Object;
     }
 }

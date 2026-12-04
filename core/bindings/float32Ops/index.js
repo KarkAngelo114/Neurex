@@ -740,8 +740,13 @@ const categorical_cross_entropy = (predictions, actuals, epsilon) => {
 }
 
 const sparse_categorical_cross_entropy = (predictions, actuals, epsilon) => {
-    const p = Math.max(predictions[actuals[0]], epsilon); // actuals being passed here can be use to index the predicted output because the actuals are like this: [0], [4], [1], and so on
-    return -Math.log(p);
+    let loss = 0;
+    for (let i = 0; i < actuals.length; i++) {
+        const p = Math.max(predictions[actuals[i]], epsilon);
+        loss -= Math.log(p);
+    }
+
+    return actuals.length === 0 ? 0 : loss / actuals.length;
 }
 
 const binary_cross_entropy = (predictions, actuals, epsilon) => {

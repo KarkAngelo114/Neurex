@@ -19,4 +19,5 @@ export const {
     utils, // utils namespace
     backend, // backend namespace
     devices, // devices namespace
+    losses, // losses namespace
 } = pkg;

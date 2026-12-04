@@ -596,12 +596,12 @@ class Neurex {
         * model.train(X_train, Y_train, 'categorical_cross_entropy', 2000, 12);
     * * After training, you can use the network for predictions
     */
-    async train(inputs, trainY, loss, epoch, batch_size = 1, shuffle = true) {
+    async train(inputs, trainY, trainingOptions) {
+        const batch_size = trainingOptions?.batchSize || 1;
+        const lossFunc = trainingOptions?.loss;
+        const epoch = trainingOptions?.epoch;
+        const shuffle = !trainingOptions?.shuffle ? false : true;
 
-        if (!this.losses.includes(loss.toLowerCase())) {
-            console.error(`${color.red}[ERROR]${color.reset} "${loss}" is not a loss function or isn't available loss function.`);
-            throw new Error(errFlags.UNSUPPORTED_LOSS_ERR);
-        }
 
         if (!this.hasInitializedNativeBindings) {
             init();
@@ -641,20 +641,8 @@ class Neurex {
         let previousEpochLoss = 0;
         let startTime;
             
-        const lossLower = loss.toLowerCase();
 
         try {
-            if (!trainX || trainX.length == 0 || !trainY || trainY.length == 0 || !loss) {
-                this.isfailed = true;
-                console.error(`\n${color.red}Error${color.reset}`);
-                console.log(`Train X: ${trainX ? "has data" : "no data"}`);
-                console.log(`Train Y: ${trainY ? "has data" : "no data"}`);
-                console.log(`Loss: ${loss ? "specified" : "not specified"}`);
-                console.log(`Epoch: ${epoch ? "specified" : "not specified"}`);
-                console.log(`Batch Size: ${batch_size ? "specified" : "not specified"}`);
-                console.log(`${color.red}[ERROR]${color.reset} There is/are missing parameter/s. Failed to start training...`);
-                throw new Error(errFlags.ARGUMENT_NULL_OR_UNDEFINED);
-            }
 
             if (epoch == 0 || batch_size == 0 || !epoch || !batch_size || epoch < 0 || batch_size < 0) {
                 this.isfailed = true;
@@ -695,12 +683,12 @@ class Neurex {
                     lossFunction: lossLower
                 }
 
-                if (loss === "categorical_cross_entropy" || loss === "sparse_categorcial_cross_entropy") {
+                if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name  === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
                     visualizerData.accuracy = 0;
                 }
 
                 const modelData = {
-                    loss_function: lossLower,
+                    loss_function: lossFunc.name,
                     input_size: this.input_size,
                     input_shape: this.input_shape,
                     num_layers: this.num_layers,
@@ -787,7 +775,13 @@ class Neurex {
                         const {predictions, activations, zs} = this.feedforward(input);
 
                         // compute loss and get the output layer delta
-                        const {outputLayerDelta, loss} = this.getOutputLayerDelta(predictions, actual, zs, lossLower);
+                        const {outputLayerDelta, loss} = this.getOutputLayerDelta({
+                            predictions: predictions, 
+                            actuals: actual, 
+                            zs: zs, 
+                            loss: lossFunc
+                        });
+                        
                         batchLoss += loss
 
                         // backprogate
@@ -834,22 +828,22 @@ class Neurex {
                 
                 logMessage += `[Epoch Loss]: ${setColor} ${AverageEpochLoss.toFixed(7)} ${color.reset}`;
 
-                if (lossLower === "mse" || lossLower === "mae") {
+                if (lossFunc.name === "MSE" || lossFunc.name === "MAE") {
                     let duration = `| [took: ${formatDuration(totalDuration)} to finish]`
                     logMessage += duration;
                 }
 
                 let accuracy = 0;
                 let duration = "";
-
-                if (lossLower === "categorical_cross_entropy" || lossLower === "sparse_categorical_cross_entropy" || lossLower === "binary_cross_entropy") {
+            
+                if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
                     let epochPredictions = [];
                     for (let i = 0; i < trainX.length; i++) {
                         const { predictions } = this.feedforward(trainX[i]);
                         epochPredictions.push(new Float32Array(predictions));
                     }
 
-                    accuracy = this.#calculateClassificationAccuracy(epochPredictions, trainY, lossLower);
+                    accuracy = this.#calculateClassificationAccuracy(epochPredictions, trainY, lossFunc.name);
 
                     let accuracyColor = accuracy > 90 ? color.green :
                                     accuracy > 85 ? color.lime :
@@ -876,15 +870,15 @@ class Neurex {
                         learningRate: this.learning_rate,
                         duration: duration,
                         version: version,
-                        lossFunction: lossLower
+                        lossFunction: loss.name
                     }
 
-                    if (loss === "categorical_cross_entropy" || loss === "sparse_categorcial_cross_entropy") {
-                        visualizerData.accuracy = accuracy;
+                    if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name  === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
+                        visualizerData.accuracy = 0;
                     }
 
                     const modelData = {
-                        loss_function: lossLower,
+                        loss_function: lossFunc.name,
                         input_size: this.input_size,
                         input_shape: this.input_shape,
                         num_layers: this.num_layers,
@@ -1007,30 +1001,31 @@ class Neurex {
         setGlobalParams(this.modelID, this.#getLayerParameters());
     }
 
-    /**
-     * @method `getOutputLayerDelta` calculates the error of the output layer predictions towards the actuals or target outputs.
-     * @param {Float32Array} predictions output layer prediction of a sample 
-     * @param {Array<Number>} actuals target values to approximate
-     * @param {Array<Float32Array>} zs these are pre-activated outputs (no activation function applied yet) during feedforward. These are used by derivative activation function to get the final delta to be projected backward.
-     * @param {String} loss loss function: `mse`, `mae`, `binary_cross_entropy`, `categorical_cross_entropy`, `sparse_categorical_cross_entropy`
-     * @returns {{loss: number, outputLayerDelta: Float32Array}}
-     */
-    getOutputLayerDelta(predictions, actuals, zs, loss) {
-        const lossOutput = lossFunctions[loss.toLowerCase()](predictions, actuals);
-        const getOutputLayerDeltaObject = {
+    getOutputLayerDelta(options) {
+        const lossFunction = options?.loss;
+        const predictions = options?.predictions;
+        const actuals = options?.actuals;
+        const zs = options?.zs;
+
+        if (!lossFunction) {
+            console.error('ERROR: No loss function to use. Ensure you use appropriate loss function.');
+            throw new Error(errFlags.NO_LOSS_ERR);
+        }
+
+        const lossCalculationData = {
             predictions: predictions,
             actuals: actuals,
             modelID: this.modelID,
             zs: zs,
-            loss: loss,
             layerData: this.lastLayerObject
         }
 
-        const outputLayerDelta =  this.lastLayerObject.getOutputLayerDelta(getOutputLayerDeltaObject);
+        // run the loss function
+        const {output, loss} =  lossFunction.run(lossCalculationData);
 
         return {
-            loss: lossOutput,
-            outputLayerDelta: outputLayerDelta
+            loss: loss,
+            outputLayerDelta: output
         }
     }
 
@@ -1370,13 +1365,13 @@ class Neurex {
             let predictedLabel;
             let actualLabel;
 
-            if (lossType === 'binary_cross_entropy') {
+            if (lossType === 'BinaryCrossEntropy') {
                 predictedLabel = predictions[i][0] >= 0.5 ? 1 : 0;
                 actualLabel = actuals[i][0];
-            } else if (lossType === 'sparse_categorical_cross_entropy') {
+            } else if (lossType === 'SparseCategoricalCrossEntropy') {
                 predictedLabel = predictions[i].indexOf(Math.max(...predictions[i]));
                 actualLabel = actuals[i][0];
-            } else if (lossType === 'categorical_cross_entropy') {
+            } else if (lossType === 'CategoricalCrossEntropy') {
                 predictedLabel = predictions[i].indexOf(Math.max(...predictions[i]));
                 actualLabel = actuals[i].indexOf(1);
             } else {

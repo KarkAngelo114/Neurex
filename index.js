@@ -22,6 +22,7 @@ const { mnist_digits } = require('./applications/datasets');
 const { createTensorBuffer } = require('./utils/utils');
 const { setComputeBackend, OpenCLFindDedicatedDevice } = require('./gpu/modeSelector');
 const { LiteVGGNet } = require('./applications/models');
+const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy } = require('./loss_functions/pluggable_loss');
 
 
 
@@ -31,6 +32,10 @@ module.exports= {
     MinMaxScaler,
     Annotator,
     Layers,
+    losses: {
+        SparseCategoricalCrossEntropy,
+        CategoricalCrossEntropy,
+    },
     applications: {
         models: {
             LiteVGGNet

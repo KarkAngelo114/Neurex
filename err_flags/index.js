@@ -22,6 +22,7 @@ const LABEL_MODE_ERR = "ERR_LABEL_MODE_ERR"; // error flag used when error trigg
 const ERR_UNRESOLVED_DIR_PATH = "ERR_UNRESOLVED_PATH_TO_DIR"; // error flag used if an error triggered navigating to a filesystem path
 const ERR_TENSOR_SHAPE_INCOMPATIBLE = "ERR_TENSOR_SHAPE_INCOMPATIBLE"; // error flag for incompatible tensor shape
 const PARSE_ERROR = "ERR_MODEL_PARSING"; // error flag to use when model parsing has an error
+const NO_LOSS_ERR = "ERR_NO_LOSS_FUNCTION"; // error flag to use if no loss function is used
 
 module.exports = {
     NAN_ERR,
@@ -45,7 +46,8 @@ module.exports = {
     LABEL_MODE_ERR,
     ERR_UNRESOLVED_DIR_PATH,
     PARSE_ERROR,
-    ERR_TENSOR_SHAPE_INCOMPATIBLE
+    ERR_TENSOR_SHAPE_INCOMPATIBLE,
+    NO_LOSS_ERR,
 }
 
 
