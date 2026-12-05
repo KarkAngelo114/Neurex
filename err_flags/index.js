@@ -23,6 +23,7 @@ const ERR_UNRESOLVED_DIR_PATH = "ERR_UNRESOLVED_PATH_TO_DIR"; // error flag used
 const ERR_TENSOR_SHAPE_INCOMPATIBLE = "ERR_TENSOR_SHAPE_INCOMPATIBLE"; // error flag for incompatible tensor shape
 const PARSE_ERROR = "ERR_MODEL_PARSING"; // error flag to use when model parsing has an error
 const NO_LOSS_ERR = "ERR_NO_LOSS_FUNCTION"; // error flag to use if no loss function is used
+const ONE_HOT_ENCODING_ERR = "ONE_HOT_ENCODING_ERR"; // error flag to use if the encoding label is not one-hot-encoded
 
 module.exports = {
     NAN_ERR,
@@ -48,6 +49,7 @@ module.exports = {
     PARSE_ERROR,
     ERR_TENSOR_SHAPE_INCOMPATIBLE,
     NO_LOSS_ERR,
+    ONE_HOT_ENCODING_ERR,
 }
 
 

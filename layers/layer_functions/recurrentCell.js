@@ -124,8 +124,10 @@ const feedforward = (data) => {
     // if `returnSequence` is true, return the entire hidden states, otherwise return only the last N elements representing the last vector
     const output = layerData.return_sequence ? activatedOutput : activatedOutput.subarray(-units);
 
-    layerData.cache = { 
-        layer_output: output 
+    layerData.cache = {
+        input: data.input,
+        layer_output: output,
+        zs: z_values
     };
 
     return {

@@ -121,30 +121,27 @@ const linear = (input, modelID, layerID) => functions.Linear(input, modelID, lay
 /**
  * 
  * @param {Float32Array} input 
- * @param {Float32Array} _ - reserved float32Array argument space
  * @param {String} modelID 
  * @param {String} layerID 
  * @returns 
  */
-const drelu = (input, _, modelID, layerID) => functions.DReLu(input, modelID, layerID);
+const drelu = (input, modelID, layerID) => functions.DReLu(input, modelID, layerID);
 /**
  * 
  * @param {Float32Array} input 
- * @param {Float32Array} _ - reserved float32Array argument space
  * @param {String} modelID 
  * @param {String} layerID 
  * @returns 
  */
-const dsigmoid = (input, _, modelID, layerID) => float32_Modules.DSigmoid(input, modelID, layerID);
+const dsigmoid = (input, modelID, layerID) => float32_Modules.DSigmoid(input, modelID, layerID);
 /**
  * 
  * @param {Float32Array} input 
- * @param {Float32Array} _ - reserved float32Array argument space
  * @param {String} modelID 
  * @param {String} layerID 
  * @returns 
  */
-const dtanh = (input, _, modelID, layerID) => functions.DTanh(input, modelID, layerID);
+const dtanh = (input, modelID, layerID) => functions.DTanh(input, modelID, layerID);
 
 /**
  *
@@ -154,7 +151,7 @@ const dtanh = (input, _, modelID, layerID) => functions.DTanh(input, modelID, la
  * @param {String} layerID 
  * @returns 
  */
-const dsoftmax = (arr1, arr2, modelID, layerID) => functions.DSoftmax(arr1, arr2, modelID, layerID);
+const dsoftmax = (arr1, arr2, modelID, layerID) => float32_Modules.DSoftmax(arr1, arr2, modelID, layerID);
 /**
  * "✅☑️"
  * @param {Float32Array} input 
@@ -311,7 +308,7 @@ const categorical_cross_entropy = (p, a, epsilon = 1e-15) => float32_Modules.cat
  * @param {Number} epsilon 
  * @returns 
  */
-const sparse_categorical_cross_entropy = (p, a, epsilon = 1e-15) => float32_Modules.sparse_categorical_cross_entropy(new Float32Array(p), a, epsilon);
+const sparse_categorical_cross_entropy = (p, a, epsilon = 1e-15, ignoreIndex) => float32_Modules.sparse_categorical_cross_entropy(new Float32Array(p), a, epsilon, ignoreIndex);
 /**
  * 
  * @param {Float32Array} p 
@@ -1016,6 +1013,12 @@ module.exports = {
     tanh,
     softmax,
     linear,
+
+    drelu,
+    dsigmoid,
+    dtanh,
+    dlinear,
+    dsoftmax,
 
     getEmbeddings,
     returnEmbeddings,

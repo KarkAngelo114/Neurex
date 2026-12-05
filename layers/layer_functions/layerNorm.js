@@ -44,7 +44,7 @@ const feedforward = (data) => {
     }
 
     layerData.cache = {
-        X: input
+        input: input,
     }
 
     return { 
@@ -61,7 +61,7 @@ const applyDerivativeAndComputeGradients = (data) => {
     const layerData = data.layerData;
     const incoming_delta = data.delta;
     const eps = layerData.eps || 1e-5;
-    const X = layerData.cache.X;
+    const X = layerData.cache.input;
     const size = incoming_delta.length;
     const modelID = data.modelID;
     const layerID = layerData.layerID;

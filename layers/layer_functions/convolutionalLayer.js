@@ -93,7 +93,9 @@ const feedforward = (data) => {
     }
 
     layerData.cache = {
+        input: input,
         layer_output: activated_output,
+        zs: z_values
     }
 
     return {

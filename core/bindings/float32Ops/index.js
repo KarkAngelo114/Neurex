@@ -739,9 +739,13 @@ const categorical_cross_entropy = (predictions, actuals, epsilon) => {
     return loss;
 }
 
-const sparse_categorical_cross_entropy = (predictions, actuals, epsilon) => {
+const sparse_categorical_cross_entropy = (predictions, actuals, epsilon, ignoreIndex) => {
     let loss = 0;
     for (let i = 0; i < actuals.length; i++) {
+        
+        // ensures the ignore class index will not be penalized and contributes to the gradient.
+        if (ignoreIndex && actuals[i] == ignoreIndex) continue;
+
         const p = Math.max(predictions[actuals[i]], epsilon);
         loss -= Math.log(p);
     }

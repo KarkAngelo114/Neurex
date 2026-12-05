@@ -14,8 +14,7 @@ const fs = require('fs');
 const zlib = require('zlib');
 const path = require('path');
 const UUID = require('crypto');
-const optimizers = require('../optimizers')
-const lossFunctions = require('../loss_functions');
+const optimizers = require('../optimizers');
 const color = require('../color-code');
 const { calculateTensorShape, getTotalMB, formatDuration,  calculateTransposedTensorShape } = require('../utils');
 const { init, shutdown } = require('./bindings');
@@ -64,6 +63,7 @@ class Neurex {
         this.insideResidual = false;
 
         this.gradient_normalizers = [];
+        this.outputLayerDelta = [];
         this.losses = ["mae", "mse", "categorical_cross_entropy", "sparse_categorical_cross_entropy", "binary_cross_entropy"]
         
     }
@@ -1005,7 +1005,16 @@ class Neurex {
         const lossFunction = options?.loss;
         const predictions = options?.predictions;
         const actuals = options?.actuals;
-        const zs = options?.zs;
+
+        if (Object.prototype.toString.call(lossFunction) !== "[object Object]") {
+            console.error("Loss function property expects an object config");
+            throw new Error(errFlags.UNSUPPORTED_LOSS_ERR);
+        }
+
+        if (typeof lossFunction?.run !== "function") {
+            console.error("Failed to run loss function plugin. No callable 'run()' function. If you're writing you're own custom loss function, ensure that it has a callable 'run()' function.");
+            throw new Error(errFlags.NO_LOSS_ERR);
+        }
 
         if (!lossFunction) {
             console.error('ERROR: No loss function to use. Ensure you use appropriate loss function.');
@@ -1016,12 +1025,19 @@ class Neurex {
             predictions: predictions,
             actuals: actuals,
             modelID: this.modelID,
-            zs: zs,
-            layerData: this.lastLayerObject
+            zs: this.lastLayerObject?.cache?.zs || [],
+            activation: this.lastLayerObject?.activation_function?.name || null
         }
 
         // run the loss function
         const {output, loss} =  lossFunction.run(lossCalculationData);
+
+        if (!output || (loss === undefined || Number.isNaN(loss))) {
+            console.error("Loss function didn't return a delta loss vector and/or loss. Have you forgot to return these values?");
+            throw new Error("LOSS_ERR");
+        }
+
+        this.outputLayerDelta = output;
 
         return {
             loss: loss,
@@ -1074,8 +1090,8 @@ class Neurex {
      * @param {Array<Float32Array>} zs these are pre-activated outputs (no activation function applied yet) during feedforward. These are used by derivative activation function to get the final delta to be projected backward.
      * @param {Float32Array} outputLayerDelta is the local error gradient calculated at the final layer, representing how much each output values is far from the actual values.
      */
-    backpropagation(activations, zs, outputLayerDelta) {
-        let current_delta = outputLayerDelta;
+    backpropagation() {
+        let current_delta = this.outputLayerDelta;
 
         const deltas = new Array(this.num_layers);
         deltas[this.num_layers - 1] = current_delta;
@@ -1086,8 +1102,8 @@ class Neurex {
         if (outputLayer.weights instanceof Float32Array && !outputLayer.freezeWeights) {
             const delta = outputLayer.applyDerivativeAndComputeGradients({
                 delta: current_delta,
-                input: activations[outputLayerIndex],
-                z_value: zs[outputLayerIndex],
+                input: outputLayer?.cache?.input,
+                z_value: outputLayer?.cache?.zs || [],
                 layerData: outputLayer,
                 modelID: this.modelID,
                 deltaAlreadyIncludesActivationDerivative: true
@@ -1116,8 +1132,8 @@ class Neurex {
             // data to dispatch for applying layer derivative (if any)
             const dispatchData = {
                 delta: dLda,
-                input: activations[layer_index],
-                z_value: zs[layer_index],
+                input: current_layer?.cache?.input,
+                z_value: current_layer?.cache?.zs || [],
                 layerData: current_layer,
                 modelID: this.modelID 
             }

@@ -1196,16 +1196,31 @@ declare module 'neurex' {
     /** contains loss function modules used to measure how far a model from its predictions towards target values */
     export namespace losses {
         /**
-         * `SparseCategoricalCrossEntropy` is a multi-class classification loss function that expects integer class labels (like `0`, `1`, `2`) instead of one-hot encoded vectors (like `[1, 0, 0]`, `[0, 1, 0]`, `[0, 0, 1]`)
+         * `Sparse Categorical Cross Entropy` is a multi-class classification loss function that expects integer class labels (like `0`, `1`, `2`) instead of one-hot encoded vectors (like `[1, 0, 0]`, `[0, 1, 0]`, `[0, 0, 1]`)
          * @function
          * @param {Number} ignore_index is an integer parameter that specifies a target class value to exclude from loss and gradient calculations.
+         * @param {Number} epsilon A tiny positive constant added to the denominator. Default value is `1e-15`.
          */
-        export function SparseCategoricalCrossEntropy(ignore_index: number): Object;
+        export function SparseCategoricalCrossEntropy(ignore_index: number, epsilon?: number): Object;
 
         /**
-         * `CategoricalCrossEntropy` is a loss function used for multi-class classification when labels are one-hot encoded. It measures how far your model's predicted class probabilities are from the true target distribution, penalizing low confidence on the right class.
+         * `Categorical Cross Entropy` is a loss function used for multi-class classification when labels are one-hot encoded. It measures how far your model's predicted class probabilities are from the true target distribution, penalizing low confidence on the right class.
+         * @function
+         * @param {Number} epsilon A tiny positive constant added to the denominator. Default value is `1e-15`.
+         */
+        export function CategoricalCrossEntropy(epsilon: number): Object;
+
+        /**
+         * `Binary Cross Entropy` —is a loss function for binary classification (targets of 0 or 1) that measures how far a model's predicted probabilities are from the actual labels. Lower values mean predictions match the true labels more closely.
+         * @function
+         * @param {Number} epsilon A tiny positive constant added to the denominator. Default value is `1e-15`.
+         */
+        export function BinaryCrossEntropy(epsilon: number): Object;
+
+        /**
+         * `Mean Squared Error` (MSE) measures the average of the squared differences between actual (observed) values and predicted values.
          * @function
          */
-        export function CategoricalCrossEntropy(): Object;
+        export function MeanSquaredError(): Object;
     }
 }

@@ -22,7 +22,8 @@ const { mnist_digits } = require('./applications/datasets');
 const { createTensorBuffer } = require('./utils/utils');
 const { setComputeBackend, OpenCLFindDedicatedDevice } = require('./gpu/modeSelector');
 const { LiteVGGNet } = require('./applications/models');
-const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy } = require('./loss_functions/pluggable_loss');
+const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy, MeanSquaredError, BinaryCrossEntropy } = require('./loss_functions/pluggable_loss');
+const { init } = require('./core/bindings/entry');
 
 
 
@@ -35,6 +36,8 @@ module.exports= {
     losses: {
         SparseCategoricalCrossEntropy,
         CategoricalCrossEntropy,
+        MeanSquaredError,
+        BinaryCrossEntropy,
     },
     applications: {
         models: {
@@ -103,6 +106,7 @@ module.exports= {
     },
     utils: {
         OpenCL_detectGPU,
+        init: init
     },
     backend: {
         setComputeBackend

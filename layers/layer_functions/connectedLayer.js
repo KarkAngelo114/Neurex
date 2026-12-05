@@ -93,8 +93,10 @@ const feedforward = (data) => {
         throw new Error(errFlags.NAN_ERR);
     }
 
-    layerData.cache = { 
-        layer_output: activated_output 
+    layerData.cache = {
+        input: input,
+        layer_output: activated_output,
+        zs: z_values
     };
 
     return { 
