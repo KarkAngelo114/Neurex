@@ -1,0 +1,25 @@
+ID,Suite,Test case,Status,Notes
+1,public namespace,exports the documented constructors and modules,PASS,Neurex/Layers/losses/optimizers/backend present
+2,Layers factory,inputShape() returns an Input Layer with the expected shape,PASS,
+3,Layers factory,connectedLayer() returns a configured layer with all five hooks,PASS,
+4,Layers factory,connectedLayer() rejects an unsupported activation,PASS,
+5,Layers factory,connectedLayer() rejects a non-positive layer size,PASS,
+6,sequentialBuild(),strips the input layer and initializes parameters,PASS,weights and biases allocated as Float32Array
+7,sequentialBuild(),exposes input metadata through getTensorShape()/getInputSize(),PASS,
+8,sequentialBuild(),throws when no layers are supplied,PASS,
+9,sequentialBuild(),does not rebuild when layers already exist,PASS,
+10,configure(),stores learning rate optimizer and scheduler,PASS,
+11,manual training primitives,feedforward() returns predictions activations and z values,PASS,requires bindings to be initialized (see finding 1)
+12,manual training primitives,calculateLoss() returns a finite loss and an output delta,PASS,
+13,manual training primitives,calculateLoss() rejects a non-object loss config,PASS,
+14,manual training primitives,backpropagation() accumulates gradients and updateParams() changes weights,PASS,
+15,manual training primitives,zeroGrads() resets accumulated gradients,PASS,
+16,manual training primitives,setParams() completes without throwing,PASS,
+17,train(),runs a short training loop and learns a monotonic relationship,PASS,60 epochs; parameters change and prediction([1]) > prediction([0])
+18,predict(),returns one Float32Array per input sample,PASS,
+19,predict(),currently returns null on an input shape mismatch,PASS,documents existing behavior; recommend rethrowing (finding 2)
+20,modelSummary(),prints a summary for a built model,PASS,
+21,modelSummary(),throws when there is no model,PASS,
+22,saveModel()/loadSavedModel(),saves a NRX4 file and reloads it with matching weights,PASS,round-trip weights equal; freezeWeights honored
+23,pop()/add_layer(),pop() removes the last layer and add_layer() appends a new one,PASS,
+24,pop()/add_layer(),pop() on an empty model throws,PASS,

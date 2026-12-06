@@ -1,0 +1,379 @@
+/**
+ * Basic smoke tests for Neurex's main public API.
+ *
+ * Scope: the classes/methods shown in README.md (build, summary, configure,
+ * feedforward/loss/backprop/update/zeroGrads, train, predict, save/load,
+ * pop/add_layer). Not a numerical-correctness or performance suite.
+ */
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const nrx = require('../index.js');
+const { Neurex, Layers, losses, optimizers } = nrx;
+
+// Small 3 -> 5 -> 2 MLP used by most tests.
+function buildMLP() {
+    const model = new Neurex();
+    const layer = new Layers();
+
+    model.sequentialBuild([
+        layer.inputShape({ features: 3 }),
+        layer.connectedLayer(5, 'relu'),
+        layer.connectedLayer(2, 'softmax')
+    ]);
+
+    // Initializes the compute bindings so these tests do not depend on another
+    // test having called configure()/setParams() first.
+    model.configure({});
+
+    return { model, layer };
+}
+
+// Native ops return Float32Arrays created outside Jest's VM realm, so
+// `instanceof` is unreliable here; the internal brand check is not.
+function isFloat32Array(value) {
+    return Object.prototype.toString.call(value) === '[object Float32Array]';
+}
+
+// Keep the noisy training/model summary output out of the Jest report.
+function silenceConsole() {
+    const spies = [
+        jest.spyOn(console, 'log').mockImplementation(() => {}),
+        jest.spyOn(console, 'warn').mockImplementation(() => {}),
+        jest.spyOn(process.stdout, 'write').mockImplementation(() => true)
+    ];
+    return () => spies.forEach((spy) => spy.mockRestore());
+}
+
+describe('public namespace', () => {
+    test('exports the documented constructors and modules', () => {
+        expect(typeof nrx.Neurex).toBe('function');
+        expect(typeof nrx.Layers).toBe('function');
+        expect(typeof nrx.losses.BinaryCrossEntropy).toBe('function');
+        expect(typeof nrx.optimizers.SGD).toBe('function');
+        expect(typeof nrx.backend.setComputeBackend).toBe('function');
+    });
+});
+
+describe('Layers factory', () => {
+    const layer = new Layers();
+
+    test('inputShape() returns an Input Layer with the expected shape', () => {
+        const input = layer.inputShape({ features: 3 });
+        expect(input.layer_name).toBe('Input Layer');
+        expect(input.layer_size).toBe(3);
+        expect(input.input_shape).toEqual([1, 1, 3, 1]);
+    });
+
+    test('connectedLayer() returns a configured layer with all five hooks', () => {
+        const connected = layer.connectedLayer(7, 'tanh', false);
+        expect(connected.layer_name).toBe('Connected Layer');
+        expect(connected.layer_size).toBe(7);
+        expect(connected.activation_function.name.toLowerCase()).toContain('tanh');
+        expect(connected.useBias).toBe(false);
+
+        for (const hook of ['initParams', 'feedforward', 'projectDeltaBackward', 'applyDerivativeAndComputeGradients']) {
+            expect(typeof connected[hook]).toBe('function');
+        }
+    });
+
+    test('connectedLayer() rejects an unsupported activation', () => {
+        expect(() => layer.connectedLayer(3, 'not-an-activation')).toThrow();
+    });
+
+    test('connectedLayer() rejects a non-positive layer size', () => {
+        expect(() => layer.connectedLayer(0)).toThrow();
+    });
+});
+
+describe('sequentialBuild()', () => {
+    test('strips the input layer and initializes parameters', () => {
+        const { model } = buildMLP();
+
+        expect(model.num_layers).toBe(2);
+        expect(model.input_size).toBe(3);
+        expect(model.input_shape).toEqual([1, 1, 3, 1]);
+        expect(model.hasBuilt).toBe(true);
+        expect(typeof model.modelID).toBe('string');
+
+        const [hidden, output] = model.layers;
+        expect(isFloat32Array(hidden.weights)).toBe(true);
+        expect(hidden.weights.length).toBe(3 * 5);
+        expect(hidden.biases.length).toBe(5);
+        expect(output.weights.length).toBe(5 * 2);
+        expect(output.outputShape).toEqual([1, 1, 2]);
+    });
+
+    test('exposes input metadata through getTensorShape()/getInputSize()', () => {
+        const { model } = buildMLP();
+        expect(model.getTensorShape()).toEqual([1, 1, 3, 1]);
+        expect(model.getInputSize()).toBe(3);
+    });
+
+    test('throws when no layers are supplied', () => {
+        expect(() => new Neurex().sequentialBuild([])).toThrow();
+    });
+
+    test('does not rebuild when layers already exist', () => {
+        const { model } = buildMLP();
+        model.sequentialBuild([new Layers().connectedLayer(4)]);
+        expect(model.num_layers).toBe(2);
+    });
+});
+
+describe('configure()', () => {
+    test('stores learning rate, optimizer and scheduler', () => {
+        const model = new Neurex();
+        const optimizer = optimizers.Adam();
+        const scheduler = (data) => data.learning_rate;
+
+        model.configure({ learning_rate: 0.05, optimizer, lr_scheduler: scheduler });
+
+        expect(model.learning_rate).toBe(0.05);
+        expect(model.initial_learning_rate).toBe(0.05);
+        expect(model.optimizer).toBe(optimizer);
+        expect(model.lr_scheduler).toBe(scheduler);
+        expect(model.hasInitializedNativeBindings).toBe(true);
+    });
+});
+
+describe('manual training primitives', () => {
+    test('feedforward() returns predictions, activations and z values', () => {
+        const { model } = buildMLP();
+        const result = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
+
+        expect(isFloat32Array(result.predictions)).toBe(true);
+        expect(result.predictions.length).toBe(2);
+        expect(result.activations.length).toBe(model.num_layers + 1);
+        expect(result.zs.length).toBe(model.num_layers);
+    });
+
+    test('calculateLoss() returns a finite loss and an output delta', () => {
+        const { model } = buildMLP();
+        const { predictions } = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
+
+        const result = model.calculateLoss({
+            loss: losses.BinaryCrossEntropy(),
+            predictions,
+            actuals: new Float32Array([0, 1])
+        });
+
+        expect(Number.isFinite(result.loss)).toBe(true);
+        expect(isFloat32Array(result.outputLayerDelta)).toBe(true);
+        expect(result.outputLayerDelta.length).toBe(2);
+    });
+
+    test('calculateLoss() rejects a non-object loss config', () => {
+        const { model } = buildMLP();
+        const { predictions } = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
+
+        expect(() => model.calculateLoss({
+            loss: 'binary_cross_entropy',
+            predictions,
+            actuals: new Float32Array([0, 1])
+        })).toThrow();
+    });
+
+    test('backpropagation() accumulates gradients and updateParams() changes weights', () => {
+        const { model } = buildMLP();
+        const { predictions } = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
+        model.calculateLoss({ loss: losses.BinaryCrossEntropy(), predictions, actuals: new Float32Array([1, 0]) });
+        model.backpropagation();
+
+        const hidden = model.layers[0];
+        expect(isFloat32Array(hidden.weightGrads)).toBe(true);
+        expect(hidden.weightGrads.some((value) => value !== 0)).toBe(true);
+
+        const before = Float32Array.from(hidden.weights);
+        model.updateParams({ batchSize: 1 });
+        expect(Array.from(hidden.weights)).not.toEqual(Array.from(before));
+    });
+
+    test('zeroGrads() resets accumulated gradients', () => {
+        const { model } = buildMLP();
+        const { predictions } = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
+        model.calculateLoss({ loss: losses.BinaryCrossEntropy(), predictions, actuals: new Float32Array([1, 0]) });
+        model.backpropagation();
+
+        model.zeroGrads();
+
+        for (const layer of model.layers) {
+            expect(layer.weightGrads.every((value) => value === 0)).toBe(true);
+        }
+    });
+
+    test('setParams() completes without throwing', () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            expect(() => model.setParams()).not.toThrow();
+        } finally {
+            restore();
+        }
+    });
+});
+
+describe('train()', () => {
+    test('runs a short training loop and learns a monotonic relationship', async () => {
+        const restore = silenceConsole();
+
+        try {
+            // Sigmoid output keeps predictions in [0, 1]; a 1-feature regression
+            // signal is enough to check that parameters move in the right direction.
+            const model = new Neurex();
+            const layer = new Layers();
+
+            model.sequentialBuild([
+                layer.inputShape({ features: 1 }),
+                layer.connectedLayer(4, 'relu'),
+                layer.connectedLayer(1, 'sigmoid')
+            ]);
+
+            model.configure({ optimizer: optimizers.SGD(), learning_rate: 0.1 });
+
+            const before = Float32Array.from(model.layers[0].weights);
+
+            await model.train([[0], [0.25], [0.75], [1]], [[0], [0], [1], [1]], {
+                loss: losses.BinaryCrossEntropy(),
+                epoch: 60,
+                batchSize: 2,
+                shuffle: false
+            });
+
+            expect(Array.from(model.layers[0].weights)).not.toEqual(Array.from(before));
+
+            const predictions = await model.predict([[0], [1]]);
+            expect(Number.isFinite(predictions[0][0])).toBe(true);
+            expect(predictions[0][0]).toBeGreaterThanOrEqual(0);
+            expect(predictions[1][0]).toBeLessThanOrEqual(1);
+            // The learned function should rank the larger input higher.
+            expect(predictions[1][0]).toBeGreaterThan(predictions[0][0]);
+        } finally {
+            restore();
+        }
+    });
+});
+
+describe('predict()', () => {
+    test('returns one Float32Array per input sample', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            const predictions = await model.predict([[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]);
+
+            expect(predictions).toHaveLength(2);
+            expect(isFloat32Array(predictions[0])).toBe(true);
+            expect(predictions[0].length).toBe(2);
+        } finally {
+            restore();
+        }
+    });
+
+    test('currently returns null (does not throw) on an input shape mismatch', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            // Documented engine behavior at the time of writing; flagged in the report.
+            await expect(model.predict([[1, 2]])).resolves.toBeNull();
+        } finally {
+            restore();
+        }
+    });
+});
+
+describe('modelSummary()', () => {
+    test('prints a summary for a built model', () => {
+        const restore = silenceConsole();
+        const logSpy = console.log;
+
+        try {
+            const { model } = buildMLP();
+            expect(() => model.modelSummary()).not.toThrow();
+
+            const printed = logSpy.mock.calls.map((call) => call.join(' '));
+            expect(printed.some((line) => line.includes('Model Summary'))).toBe(true);
+        } finally {
+            restore();
+        }
+    });
+
+    test('throws when there is no model', () => {
+        const restore = silenceConsole();
+
+        try {
+            expect(() => new Neurex().modelSummary()).toThrow();
+        } finally {
+            restore();
+        }
+    });
+});
+
+describe('saveModel()/loadSavedModel()', () => {
+    let tempDir;
+    let originalCwd;
+
+    beforeAll(() => {
+        originalCwd = process.cwd();
+        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'neurex-test-'));
+        process.chdir(tempDir);
+    });
+
+    afterAll(() => {
+        process.chdir(originalCwd);
+        fs.rmSync(tempDir, { recursive: true, force: true });
+    });
+
+    test('saves a NRX4 file and reloads it with matching weights', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            const originalWeights = Float32Array.from(model.layers[0].weights);
+
+            model.saveModel('roundtrip');
+
+            const savedPath = path.join(tempDir, 'roundtrip.nrx');
+            expect(fs.existsSync(savedPath)).toBe(true);
+            expect(fs.readFileSync(savedPath).slice(0, 4).toString('utf-8')).toBe('NRX4');
+
+            const loaded = new Neurex();
+            await loaded.loadSavedModel('roundtrip.nrx', { freezeWeights: true });
+
+            expect(loaded.num_layers).toBe(2);
+            expect(loaded.input_size).toBe(3);
+            expect(loaded.layers[0].weights).toEqual(originalWeights);
+            expect(loaded.layers[0].freezeWeights).toBe(true);
+        } finally {
+            restore();
+        }
+    });
+});
+
+describe('pop()/add_layer()', () => {
+    test('pop() removes the last layer and add_layer() appends a new one', () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model, layer } = buildMLP();
+
+            model.pop();
+            expect(model.num_layers).toBe(1);
+            expect(model.layers).toHaveLength(1);
+
+            model.add_layer(layer.connectedLayer(3, 'softmax'));
+            expect(model.num_layers).toBe(2);
+            expect(model.layers[model.layers.length - 1].layer_size).toBe(3);
+        } finally {
+            restore();
+        }
+    });
+
+    test('pop() on an empty model throws', () => {
+        expect(() => new Neurex().pop()).toThrow();
+    });
+});

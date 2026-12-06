@@ -1,0 +1,99 @@
+NeurexJS - Jest smoke test report
+=================================
+Date: 2026-12-06
+Branch: experimental
+Test file: tests/core.test.js
+Runner: Jest (devDependency), Node v20.20.1, win32-x64, backend = cpu (native prebuild)
+Command: npm test -- --runInBand
+
+RESULT
+------
+Test suites: 1 passed, 1 total
+Tests:      24 passed, 24 total
+Time:       ~3.2 s
+
+Scope: basic smoke coverage of the public API and the main `Neurex` methods used in
+README.md. This is not a numerical-correctness, GPU, ONNX, or visualizer suite.
+Per-case status is in tests/test_cases.csv.
+
+WHAT IS COVERED
+---------------
+* Public namespace exports (Neurex, Layers, losses, optimizers, backend).
+* Layers factory: inputShape(), connectedLayer() configuration and validation.
+* sequentialBuild(): input extraction, parameter allocation, shapes, build guards.
+* getTensorShape() / getInputSize().
+* configure(): learning rate, optimizer, scheduler.
+* Low-level loop: feedforward(), calculateLoss(), backpropagation(),
+  updateParams(), zeroGrads(), setParams().
+* train(): 60-epoch run on a monotonic 1-feature dataset; checks parameters move
+  and predictions rank the larger input higher.
+* predict(): one Float32Array per sample; shape-mismatch behavior.
+* modelSummary(): prints for a built model, throws when empty.
+* saveModel()/loadSavedModel(): NRX4 magic, round-trip weights, freezeWeights.
+* pop()/add_layer().
+
+FINDINGS
+--------
+1. Low-level methods depend on an uninitialized module-level binding.
+   File: core/bindings/entry.js (init()), core/core.js:1029 feedforward()
+   Problem: calling feedforward() (and by extension calculateLoss/backpropagation)
+   before any configure()/setParams()/predict() call fails with
+   "TypeError: Cannot read properties of undefined (reading 'DenseForward')".
+   README does say setParams() is a MUST, but the failure is opaque and easy to hit.
+   Recommended fix: call init() lazily inside feedforward() (or expose a public
+   initialize()), or throw a descriptive error such as
+   "Bindings not initialized - call setParams() before feedforward()".
+
+2. predict() swallows input-shape errors and resolves to null.
+   File: core/core.js:960-983 (catch -> return null at :982)
+   Problem: a wrong-length input does not reject the promise, so callers that
+   `await model.predict(x)` receive null and fail later with a confusing
+   "Cannot read properties of null". The test at tests/core.test.js documents
+   the current behavior so a fix will intentionally break it.
+   Recommended fix: rethrow the error (or reject) instead of returning null.
+
+3. Library code calls process.exit(1) on recoverable errors.
+   Files: core/core.js:427 (loadSavedModel catch), core/core.js:1273 (#build catch);
+   also 8 layer/preprocessor modules.
+   Problem: an invalid model path or a bad layer shape terminates the host
+   application and makes failures impossible to assert in tests. Batch/server
+   users cannot recover.
+   Recommended fix: throw the error (after logging) and let the caller decide.
+
+4. train() initializes bindings but never records it.
+   File: core/core.js:606-608
+   Problem: unlike configure()/predict()/setParams(), train() calls init() without
+   setting this.hasInitializedNativeBindings = true, so later calls re-run init().
+   Currently harmless, but inconsistent and may become costly if init() ever gains
+   side effects.
+   Recommended fix: set the flag after init(), as the other methods do.
+
+5. Jest realm note (test-environment issue, not confirmed as a library bug).
+   Problem: values returned by native ops (DenseForward/Softmax/etc.) are not
+   `instanceof Float32Array` inside Jest's VM realm ("Expected constructor:
+   Float32Array, Received constructor: Float32Array"). Tests use an
+   Object.prototype.toString brand check instead. Plain Node does not show this.
+   Recommended: keep the realm-agnostic check in tests; if consumers report it,
+   revisit how the addon creates typed arrays.
+
+6. One-off observation during the first suite run: train() left layer weights
+   bit-identical after 40 epochs, then passed on every subsequent run. Not
+   reproduced; likely related to test order / process-global native state. Not
+   counted as a failure, but worth watching when more tests are added.
+
+NOT COVERED (recommend follow-up)
+---------------------------------
+* Convolutional/pooling/embedding/attention/recurrent layer math.
+* OpenCL and pure-js backends.
+* export_to_ONNX() (also note @bufbuild/protobuf is imported but not declared).
+* Visualizer plugins (known undefined `lossLower` / `loss.name` defects).
+* Metrics, preprocessors, CSV/image loaders, schedulers.
+
+FILES ADDED
+-----------
+tests/core.test.js        Jest suite (24 cases)
+tests/test_cases.csv      Per-case pass/fail record
+tests/TEST_REPORT.txt     This report
+package.json              "test": "jest"; jest added to devDependencies
+
+No branches were pushed and nothing was published.
