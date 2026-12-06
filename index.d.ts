@@ -299,6 +299,30 @@ declare module 'neurex' {
         CSV_file_name?: String;
     }
 
+    export interface loss_func_returned_obj {
+        /** name of the loss function */
+        name: string;
+        /** invokable `run` function that accepts object config.*/
+        run: (data: {
+            predictions: Float32Array,
+            actuals: Number[],
+            zs?: Float32Array,
+            activationFunc?: string
+        }) => {loss: number, outputLayerDelta: Float32Array}
+    }
+
+    /**
+     * config object to calculate loss and produce the output layer delta.
+     */
+    export interface outputlayerDelta_obj_confg {
+        /** loss function to use. Loss function modules are under the `losses` namesapce.*/
+        loss: () => loss_func_returned_args;
+        /** Float32Array predicted vector values */
+        predictions: Float32Array,
+        /** actuals target values (labels) */
+        actuals: Number[]
+    }
+
     /**
      *
      * The core class of the framework. This class streamlines and orchestrates all operations of moving data from one layer to another,
@@ -445,8 +469,6 @@ declare module 'neurex' {
         *    batchSize: 12,
         *    shuffle: true
         * });
-        * 
-        * 
         */
         train(trainX: number[][], trainY: number[], trainingOptions: traininngOptions): void;
 
@@ -479,12 +501,16 @@ declare module 'neurex' {
         feedforward(input: Float32Array): {predictions: Float32Array, activations: Float32Array[], zs: Float32Array[]};
 
         /**
-        * The `backpropagation` performs the backpropagation loop, traversing the delta backward. Note: In order to properly accumulate gradients when writing custom training loop, you must implement mini-batch training to properly accumulate gradients across batches, otherwise the optimizer will update per sample.
-        * @param {Array<Float32Array>} activations these are the activation outputs every layer during feedfoward (returned by `feedforward()`) 
-        * @param {Array<Float32Array>} zs these are pre-activated outputs (no activation function applied yet) during feedforward. These are used by derivative activation function to get the final delta to be projected backward.
-        * @param {Float32Array} outputLayerDelta is the local error gradient calculated at the final layer, representing how much each output values is far from the actual values.
+        * The `getOutputLayerDelta` calculates the error of the output layer predictions towards the actuals or target outputs.
+        * @param {outputlayerDelta_obj_confg} options option object argument.
+        * @returns {{loss: number, outputLayerDelta: Float32Array}}
         */
-        backpropagation(activations: Float32Array[], zs: Float32Array[], outputLayerDelta: Float32Array): void;
+        getOutputLayerDelta(options: outputlayerDelta_obj_confg): {loss: number, outputLayerDelta: Float32Array};
+
+        /**
+        * The `backpropagation` performs the backpropagation loop, traversing the delta backward. Note: In order to properly accumulate gradients when writing custom training loop, you must implement mini-batch training to properly accumulate gradients across batches, otherwise the optimizer will update per sample.
+        */
+        backpropagation(): void;
         
         /**
         * Scaling gradients and paramters takes in this method. Note: If you're writing your custom training loop and implementing mini-batch training, you showld call this method outside your batch loop.
@@ -497,15 +523,7 @@ declare module 'neurex' {
          */
         zeroGrads(): void;
     
-        /**
-        * The `getOutputLayerDelta` calculates the error of the output layer predictions towards the actuals or target outputs.
-        * @param {Float32Array} predictions output layer prediction of a sample 
-        * @param {Array<Number>} actuals target values to approximate
-        * @param {Array<Float32Array>} zs these are pre-activated outputs (no activation function applied yet) during feedforward. These are used by derivative activation function to get the final delta to be projected backward.
-        * @param {String} loss loss function: `mse`, `mae`, `binary_cross_entropy`, `categorical_cross_entropy`, `sparse_categorical_cross_entropy`
-        * @returns {{loss: number, outputLayerDelta: Float32Array}}
-        */
-        getOutputLayerDelta(predictions: Float32Array, actuals: Number[], zs: Float32Array[], loss: string): {loss: number, outputLayerDelta: Float32Array};
+        
     }
 
     /**
@@ -1201,26 +1219,26 @@ declare module 'neurex' {
          * @param {Number} ignore_index is an integer parameter that specifies a target class value to exclude from loss and gradient calculations.
          * @param {Number} epsilon A tiny positive constant added to the denominator. Default value is `1e-15`.
          */
-        export function SparseCategoricalCrossEntropy(ignore_index: number, epsilon?: number): Object;
+        export function SparseCategoricalCrossEntropy(ignore_index: number, epsilon?: number): loss_func_returned_obj;
 
         /**
          * `Categorical Cross Entropy` is a loss function used for multi-class classification when labels are one-hot encoded. It measures how far your model's predicted class probabilities are from the true target distribution, penalizing low confidence on the right class.
          * @function
          * @param {Number} epsilon A tiny positive constant added to the denominator. Default value is `1e-15`.
          */
-        export function CategoricalCrossEntropy(epsilon: number): Object;
+        export function CategoricalCrossEntropy(epsilon: number): loss_func_returned_obj;
 
         /**
          * `Binary Cross Entropy` —is a loss function for binary classification (targets of 0 or 1) that measures how far a model's predicted probabilities are from the actual labels. Lower values mean predictions match the true labels more closely.
          * @function
          * @param {Number} epsilon A tiny positive constant added to the denominator. Default value is `1e-15`.
          */
-        export function BinaryCrossEntropy(epsilon: number): Object;
+        export function BinaryCrossEntropy(epsilon: number): loss_func_returned_obj;
 
         /**
          * `Mean Squared Error` (MSE) measures the average of the squared differences between actual (observed) values and predicted values.
          * @function
          */
-        export function MeanSquaredError(): Object;
+        export function MeanSquaredError(): loss_func_returned_obj;
     }
 }

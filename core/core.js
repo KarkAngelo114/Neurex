@@ -565,37 +565,37 @@ class Neurex {
     }
 
     /**
-    * Trains the neural network using the provided training data, target values, number of epochs, and learning rate.
-    * This method initializes the weights and biases for each layer, then iteratively performs forward propagation,
-    * computes the loss, backpropagates the error, and updates the weights and biases using gradient descent.
-    *
-    * @async
-    * @method train()
-    * @param {Array<Array<number>>} trainX - The input training data. Each element is an array representing a single sample's features.
-    * @param {Array<number>} trainY - The target values (ground truth) corresponding to each sample in trainX.
-    * @param {string} loss - loss function to use: MSE, MAE, binary_crossentropy, categorical_crossentropy, sparse_categorical_cross_entropy
-    * @param {Number} epoch - the number of training iteration
-    * @param {Number} batch_size - mini batch sizing
-    * @throws {Error} Throws an error if any required parameter is missing.
-    * @returns Progress of every epoch can be print in the console.
-    * * @example
-    * // Example usage:
-        * 
-        * const {Neurex, Layers} = require('neurex');
-        * const model = new Neurex();
-        * const layer = new Layers();
-        *
-        * model.sequentialBuild([
-        *    layer.inputShape({features: 2}),
-        *    layer.connectedLayer("relu", 3),
-        *    layer.connectedLayer("relu", 3),
-        *    layer.connectedLayer("softmax", 2)
-        * ]);
-        *
-        *
-        * model.train(X_train, Y_train, 'categorical_cross_entropy', 2000, 12);
-    * * After training, you can use the network for predictions
-    */
+     * Trains the neural network using the provided training data, target values, number of epochs, and learning rate.
+     * 
+     * @async 
+     * @method train starts the model training.
+     * @param {Array<Array<number>>} trainX The input training data. Each element is an array representing a single sample's features.
+     * @param {Array<Array<number>>} trainY The target values (ground truth) corresponding to each sample in trainX.
+     * @param {traininngOptions} trainingOptions training option parameter
+     * @throws {Error} Throws an error if any required parameter is missing.
+     * @returns Progress of every epoch can be print in the console.
+     * 
+     * @example
+     * // Example usage:
+     * 
+     * const {Neurex, Layers, losses} = require('neurex');
+     * const model = new Neurex();
+     * const layer = new Layers();
+     *
+     * model.sequentialBuild([
+     *    layer.inputShape({features: 4}),
+     *    layer.connectedLayer(3), //  layer size of 3, uses "relu" activation function as default
+     *    layer.connectedLayer(3),
+     *    layer.connectedLayer(2, "softmax")
+     * ]);
+     *
+     * model.train(X_train, Y_train, {
+     *    loss: losses.CategoricalCrossEntropy(),
+     *    epoch: 1000,
+     *    batchSize: 12,
+     *    shuffle: true
+     * });
+     */
     async train(inputs, trainY, trainingOptions) {
         const batch_size = trainingOptions?.batchSize || 1;
         const lossFunc = trainingOptions?.loss;
@@ -680,7 +680,7 @@ class Neurex {
                     learningRate: this.learning_rate,
                     duration: ' | [took: 0.000ms to finish]',
                     version: version,
-                    lossFunction: lossLower
+                    lossFunction: lossFunc.name
                 }
 
                 if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name  === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
@@ -870,7 +870,7 @@ class Neurex {
                         learningRate: this.learning_rate,
                         duration: duration,
                         version: version,
-                        lossFunction: loss.name
+                        lossFunction: lossFunc.name
                     }
 
                     if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name  === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
@@ -979,6 +979,7 @@ class Neurex {
         }
         catch (error) {
             console.error(error);
+            return null;
         }
     }
 
@@ -999,6 +1000,45 @@ class Neurex {
         console.log(`${color.yellow}[INFO]${color.reset} Parameters for model ${color.yellow}${this.modelID}${color.reset} has been uploaded to global store.`);
 
         setGlobalParams(this.modelID, this.#getLayerParameters());
+    }
+
+    /**
+     * @method `feedforward` moves input data throughout layers, transforming the initial input to be fed to the next layer until it reaches the last layer
+     * @param {Float32Array} input input vector
+     * @returns {{ 
+     *     predictions: Float32Array, 
+     *     activations: Float32Array[],
+     *     zs: Float32Array[]
+     * }}
+     */
+    feedforward(input) {
+        let current_input = input
+        let all_layer_outputs = [input];
+        let zs = [];
+
+        for (let layer_index = 0; layer_index < this.num_layers; layer_index++) {
+
+            const current_layer = this.layers[layer_index];
+
+            const feedforwardData = {
+                input: current_input,
+                layerData: current_layer,
+                modelID: this.modelID,
+            };
+
+            const { outputs, z_values } = current_layer.feedforward(feedforwardData);
+
+            zs.push(z_values);
+            current_input = outputs;
+            all_layer_outputs.push(current_input);
+        }
+
+
+        return {
+            predictions: current_input, 
+            activations : all_layer_outputs,
+            zs: zs
+        };
     }
 
     getOutputLayerDelta(options) {
@@ -1043,45 +1083,6 @@ class Neurex {
             loss: loss,
             outputLayerDelta: output
         }
-    }
-
-    /**
-     * @method `feedforward` moves input data throughout layers, transforming the initial input to be fed to the next layer until it reaches the last layer
-     * @param {Float32Array} input input vector
-     * @returns {{ 
-     *     predictions: Float32Array, 
-     *     activations: Float32Array[],
-     *     zs: Float32Array[]
-     * }}
-     */
-    feedforward(input) {
-        let current_input = input
-        let all_layer_outputs = [input];
-        let zs = [];
-
-        for (let layer_index = 0; layer_index < this.num_layers; layer_index++) {
-
-            const current_layer = this.layers[layer_index];
-
-            const feedforwardData = {
-                input: current_input,
-                layerData: current_layer,
-                modelID: this.modelID,
-            };
-
-            const { outputs, z_values } = current_layer.feedforward(feedforwardData);
-
-            zs.push(z_values);
-            current_input = outputs;
-            all_layer_outputs.push(current_input);
-        }
-
-
-        return {
-            predictions: current_input, 
-            activations : all_layer_outputs,
-            zs: zs
-        };
     }
 
     /**

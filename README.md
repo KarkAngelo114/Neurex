@@ -249,8 +249,8 @@ While `train()` existed as a high-level API for convenience, `Neurex` exposes lo
 
 const nrx = require('neurex');
 
-const model = new Neurex();
-const layer = new Layers();
+const model = new nrx.Neurex();
+const layer = new nrx.Layers();
 
 nrx.backend.setComputeBackend("cpu");
 
@@ -258,41 +258,45 @@ nrx.backend.setComputeBackend("cpu");
 
     /** ... data preparation, dataset splitting, model stacking and configuration ... */
 
-
     model.setParams(); // <- this is a MUST!
 
-    let batchSize = 2;
+    let batchSize = 3;
     let totalEpoch = 10000;
 
-    // epoch loop.
+    // epoch loop
     for (let epoch = 0; epoch < totalEpoch; epoch++) {
         let batchLoss = 0;
 
-        // batch loop.
+        // batch loop
         for (let batchStart = 0; batchStart < trainX.length; batchStart += batchSize) {
 
-            // loop through datasets.
+            // loop through datasets
             for (let j = batchStart; j < batchStart + batchSize && j < trainX.length; j++) {
 
                 let input = trainX[j];
                 let label = trainY[j];
 
-                // run feedforward loop.
-                const {predictions, activations, zs} = model.feedforward(new Float32Array(input));
+                // run feedforward loop
+                const { predictions } = model.feedforward(new Float32Array(input));
 
-                // get output layer delta.
-                const { outputLayerDelta, loss } = model.getOutputLayerDelta(predictions, label, zs, 'binary_cross_entropy');
+                // calculate loss
+                const { loss } = model.getOutputLayerDelta({
+                    loss: nrx.losses.BinaryCrossEntropy(),
+                    predictions: predictions,
+                    actuals: label
+                });
+                
                 batchLoss += loss;
 
-                // the backprop must be placed inside the mini-batch loop to properly accumulate gradients internally
-                model.backpropagation(activations, zs, outputLayerDelta);
+                // the backprop must be placed inside the mini-batch loop to properly accumulate gradients internally before returnig the accumulated gradients.
+                model.backpropagation();
 
             }
 
             // updates the parameters for every layer.
-            model.updateParams();
+            model.updateParams({ optimizer: nrx.optimizers.SGD(), batchSize: batchSize});
 
-            // reset gradient tensors back to zeroes to avoid continous accumulation.
+            // reset gradient tensors back to zeroes to avoid continous accumulation
             model.zeroGrads();
         }
 
