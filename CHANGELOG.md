@@ -12,7 +12,7 @@
 - Added auto-switching feature via `configure()` method for optimizer switching amidst model training. See [here](https://neurex-documentation.vercel.app/javascript-nodejs#configure)
 - You can now add you own optimizers and learning rate scheduler. See the latest documentation about [optimizers](https://neurex-documentation.vercel.app/javascript-nodejs#optimizers), and [lr_schedulers](https://neurex-documentation.vercel.app/javascript-nodejs#schedulers), and how to plug in your own.
 - Added plugins for visualizer tools. Built-in visualizers are `lossVisualizer()`, `lossLandscapeVisualizer()`, and `modelVisualizer()`
-- Exposed core training primitives methods that makes up the existing high-level API `train()` method: `setParams()`, `feedforward()`, `getOutputLayerDelta()`, `backpropagation()`, and `updateParams()`. With these exposed methods. Writing custom training loops is now possible for advance users. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
+- Exposed core training primitives methods that makes up the existing high-level API `train()` method: `setParams()`, `feedforward()`, `calculateLoss()`, `backpropagation()`, and `updateParams()`. With these exposed methods. Writing custom training loops is now possible for advance users. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
 - Now can export trained `nrx` models to ONNX (`.onnx`) via `export_to_ONNX()` method. (_Note: Not all layer types might get supported._)
 - manual setting of compute backend via `backend.setComputeBackend()` instead of configuring via model
 - optimized native bindings.

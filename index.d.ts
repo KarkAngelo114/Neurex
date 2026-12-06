@@ -501,11 +501,11 @@ declare module 'neurex' {
         feedforward(input: Float32Array): {predictions: Float32Array, activations: Float32Array[], zs: Float32Array[]};
 
         /**
-        * The `getOutputLayerDelta` calculates the error of the output layer predictions towards the actuals or target outputs.
+        * The `calculateLoss` calculates the error of the output layer predictions towards the actuals or target outputs.
         * @param {outputlayerDelta_obj_confg} options option object argument.
         * @returns {{loss: number, outputLayerDelta: Float32Array}}
         */
-        getOutputLayerDelta(options: outputlayerDelta_obj_confg): {loss: number, outputLayerDelta: Float32Array};
+        calculateLoss(options: outputlayerDelta_obj_confg): {loss: number, outputLayerDelta: Float32Array};
 
         /**
         * The `backpropagation` performs the backpropagation loop, traversing the delta backward. Note: In order to properly accumulate gradients when writing custom training loop, you must implement mini-batch training to properly accumulate gradients across batches, otherwise the optimizer will update per sample.

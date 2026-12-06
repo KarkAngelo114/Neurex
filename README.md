@@ -221,7 +221,12 @@ const layer = new nrx.Layers();
     model.modelSummary();
 
     // train the model
-    await model.train(trainX, trainY, 'binary_cross_entropy', 10000, 1);
+    await model.train(trainX, trainY, {
+        loss: nrx.losses.BinaryCrossEntropy(),
+        epoch: 1000,
+        batchSize: 2,
+        shuffle: true
+    });
 
     // save model
     await model.saveModel('model'); // this will be saved as model.nrx
@@ -280,7 +285,7 @@ nrx.backend.setComputeBackend("cpu");
                 const { predictions } = model.feedforward(new Float32Array(input));
 
                 // calculate loss
-                const { loss } = model.getOutputLayerDelta({
+                const { loss } = model.calculateLoss({
                     loss: nrx.losses.BinaryCrossEntropy(),
                     predictions: predictions,
                     actuals: label
@@ -302,8 +307,6 @@ nrx.backend.setComputeBackend("cpu");
 
         console.log(`Epoch ${epoch+1} finished... Loss: ${((batchLoss /= batchSize).toFixed(7))}`);
     }
-
-    // await nrx.train(trainX, trainY, 'binary_cross_entropy', 10000, 12); // commented out to demonstrate custom training loop
 
     // predict
     const predictions = await model.predict(testX);

@@ -33,6 +33,16 @@ const SparseCategoricalCrossEntropy = (ignore_index = null,  epsilon = 1e-15) =>
                 preds[indexes[i]] -= 1;
             }
 
+            if (Number.isNaN(loss)) {
+                console.error("\n[ERROR] Loss calculation resulted in NaN.");
+                throw new Error(errFlags.NAN_ERR);
+            }
+
+            if (preds.some(v => Number.isNaN(v))) {
+                console.error("NaN is detect in the delta vector");
+                throw new Error(errFlags.NAN_ERR);
+            }
+
             return {
                 output: preds,
                 loss: loss

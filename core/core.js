@@ -775,7 +775,7 @@ class Neurex {
                         const {predictions, activations, zs} = this.feedforward(input);
 
                         // compute loss and get the output layer delta
-                        const {outputLayerDelta, loss} = this.getOutputLayerDelta({
+                        const {outputLayerDelta, loss} = this.calculateLoss({
                             predictions: predictions, 
                             actuals: actual, 
                             zs: zs, 
@@ -1041,7 +1041,7 @@ class Neurex {
         };
     }
 
-    getOutputLayerDelta(options) {
+    calculateLoss(options) {
         const lossFunction = options?.loss;
         const predictions = options?.predictions;
         const actuals = options?.actuals;
@@ -1072,7 +1072,7 @@ class Neurex {
         // run the loss function
         const {output, loss} =  lossFunction.run(lossCalculationData);
 
-        if (!output || (loss === undefined || Number.isNaN(loss))) {
+        if (output.length == 0 || (loss === undefined || Number.isNaN(loss))) {
             console.error("Loss function didn't return a delta loss vector and/or loss. Have you forgot to return these values?");
             throw new Error("LOSS_ERR");
         }

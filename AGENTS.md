@@ -13,6 +13,7 @@ Please follow this rules to avoid breaking the codebase.
 * Public APIs are structured and grouped in namespaces based on their usage (see `index.js` of this root project directory). There's also `index.mjs` to support users whose project type is ESM. Importing public API modules requires only you to export the namespace.
 * You can write test scripts but ensure they're inside the `tests` folder.
 * For testing, use `jest`. If not yet installed as a dev dependency, you can install it.
+* After testing, record all logs in a `.txt` file of what you found, the problem and recommended fixes for us maintainers to review. For test cases, record each cases in an excel/CSV file and mark each cases if passed or failed.
 * And of course, DO NOT PUSH code to any branches.
 * DO NOT PUBLISH on NPM. The lead maintainer has the only right to publish.
 * Use `git diff` and/or related github commands (if possible) to have context about changes.
