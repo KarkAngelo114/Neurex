@@ -113,9 +113,7 @@ const applyDerivativeAndComputeGradients = (data) => {
 
 module.exports = {
     initParams,
-    determineInferenceType,
     feedforward,
-    getOutputLayerDelta,
     projectDeltaBackward,
     applyDerivativeAndComputeGradients,
 }
