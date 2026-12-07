@@ -152,15 +152,15 @@ const dtanh = (input, modelID, layerID) => functions.DTanh(input, modelID, layer
  * @returns 
  */
 const dsoftmax = (arr1, arr2, modelID, layerID) => float32_Modules.DSoftmax(arr1, arr2, modelID, layerID);
+
 /**
- * "✅☑️"
- * @param {Float32Array} input 
- * @param {Float32Array} _ - reserved float32Array argument space
+ *
+ * @param {Float32Array} input
  * @param {String} modelID 
  * @param {String} layerID 
  * @returns 
  */
-const dlinear = (input, _, modelID, layerID) => functions.DLinear(input, modelID, layerID);
+const dlinear = (input, modelID, layerID) => functions.DLinear(input, modelID, layerID);
 
 /**
  * 

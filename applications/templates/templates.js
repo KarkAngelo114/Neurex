@@ -26,6 +26,8 @@ exports.simpleCNN = (isHeadless = false) => {
 
     let startingLayerSize = 128;
     if (!isHeadless) {
+        layers.push(layer.reshape('flatten'));
+
         // if not headless, adds the 3 connected layer
         for (let i = 0; i < 3; i++) {
             layers.push(layer.connectedLayer(startingLayerSize));
