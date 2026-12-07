@@ -84,6 +84,7 @@ FINDINGS / PROBLEMS / RECOMMENDED FIXES
    ReferenceError.
    Fix: import BooleanAvailability from the bindings/GPU module (or reuse the
    already-resolved binding state) before the hasGPU check.
+   Remarks: CHANGES MADE - to be review
 
 2. [HIGH] Annotator.imageClassifier() is unusable.
    preprocessor/annotator.js:57 calls this.neurex_instance.get_task_type(),
@@ -91,39 +92,51 @@ FINDINGS / PROBLEMS / RECOMMENDED FIXES
    image is classified. The suite characterizes this rejection.
    Fix: add Neurex.get_task_type() (derive from the output activation/loss)
    or compute the task inside Annotator from the loaded model config.
+   Remarks: the Annotator module will be remove in next updates. This might be a seperate project rather than an integrated/built-in app.
 
 3. [HIGH] Library code calls process.exit(1).
-   Occurrences: core/core.js #build() and loadSavedModel() catch blocks
-   (~line 427 and ~1273), layer reshape initParams, imagery loaders, and
-   input-layer/embedding error paths. A framework must not terminate its
-   host process; this also makes failures untestable under Jest.
-   Fix: throw the error and let the caller decide; keep a single CLI entry
-   point responsible for exiting.
+   The core.js loadSavedModel() catch previously called process.exit(1);
+   that call is now removed. Other occurrences remain in layer reshape
+   initParams, imagery loaders, and input-layer/embedding error paths.
+   A framework must not terminate its host process.
+   Fix: replace the remaining process exits with thrown errors and let the
+   caller decide; keep a single CLI entry point responsible for exiting.
+   Remarks: CHANGES MADE - to be review
 
-4. [MEDIUM] predict() swallows all errors and resolves null.
-   core/core.js predict() catch returns null, so shape mismatch, missing
-   input, and native failures are indistinguishable from a valid empty result.
-   The declared contract says it throws on shape mismatch.
-   Fix: rethrow (or reject) the caught error.
+4. [MEDIUM] predict() previously swallowed errors and resolved null.
+   The core.js catch now rethrows the original error, including shape
+   mismatch and missing-input errors. The shape-mismatch regression test
+   passes with the rejection behavior.
+   Remarks: CHANGES MADE - to be review
 
 5. [MEDIUM] train() does not set hasInitializedNativeBindings after init().
    core/core.js (~line 606) calls init() without the flag, so later calls may
    initialize bindings again. predict()/setParams() already set the flag.
    Fix: set this.hasInitializedNativeBindings = true after init().
+   Remarks: CHANGES MADE - to be review
 
 6. [MEDIUM] loadSavedModel() documentation/behavior mismatches.
    - index.d.ts says showLog defaults to true; the implementation defaults it
      to false.
    - The method is async but performs synchronous file I/O and does not await.
-   - Its catch calls process.exit(1), so a missing/invalid model kills the
-     process instead of rejecting. Tests could not exercise invalid loads.
-   Fix: default showLog to true, reject instead of exit, make Annotator.init()
-   await the loader.
+   - Its catch now rethrows errors instead of exiting the process.
+   Fix: default showLog to true and make Annotator.init() await the loader.
+   Remarks: CHANGES MADE - to be review
 
 7. [MEDIUM] templates.LiteNet is declared but not exported.
    index.d.ts declares templates.LiteNet(); applications/templates/templates.js
    implements it; index.js omits it from the templates namespace.
    Fix: add LiteNet to the index.js templates export (and to index.mjs).
+   Remarks: This template will be removed in replacement for `LiteVGGNet`. 
+
+FOLLOW-UP VALIDATION (2026-12-07)
+---------------------------------
+Command: npm test -- --runInBand tests/core
+Result: 1 suite passed; neurex.test.js had one unrelated existing failure:
+releaseMem() did not throw the expected ReferenceError. The changed
+predict() shape-mismatch test passed.
+Command: node --check core/core.js and node --check tests/core/neurex.test.js
+Result: both files passed syntax checks.
 
 8. [MEDIUM] LiteVGGNet() hard-codes a relative path.
    applications/models/index.js loads "./neurex/applications/models/

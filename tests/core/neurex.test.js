@@ -273,13 +273,12 @@ describe('predict()', () => {
         }
     });
 
-    test('currently returns null (does not throw) on an input shape mismatch', async () => {
+    test('throws on an input shape mismatch', async () => {
         const restore = silenceConsole();
 
         try {
             const { model } = buildMLP();
-            // Documented engine behavior at the time of writing; flagged in the report.
-            await expect(model.predict([[1, 2]])).resolves.toBeNull();
+            await expect(model.predict([[1, 2]])).rejects.toThrow('ERR_SHAPE_MISMATCH');
         } finally {
             restore();
         }

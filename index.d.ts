@@ -282,23 +282,6 @@ declare module 'neurex' {
         batchSize?: number 
     }
 
-    /**
-     * 
-     * Automate annotations with `Annotator` module
-     *
-     * @class Annotator
-     */
-    export interface AnnotatorConfig {
-        /** Model file to be loaded */
-        model_path?: String;
-        /** Target directory of images */
-        target_directory_path?: String;
-        /** Array of class names */
-        classes?: Array<String>;
-        /** Load a CSV file */
-        CSV_file_name?: String;
-    }
-
     export interface loss_func_returned_obj {
         /** name of the loss function */
         name: string;
@@ -680,31 +663,6 @@ declare module 'neurex' {
          * @throws Size mismatch between the stored input and the projected output of the previous layers.
         */
         residualEnd(): object;
-    }
-
-    export class Annotator {
-        /**
-         * @method configure()
-         * @param {Object} config - set configuration for annotation
-         */
-        configure(config: AnnotatorConfig): void;
-
-        /**
-         * @method init() - Initialize instances, loading the model and setting internal variables
-         */
-        init(): void;
-
-        /**
-         * @async
-         * @method imageClassifier() - prepares data and internal variales for annotation
-         */
-        imageClassifier(): void;
-
-        /**
-         * @async
-         * @method image_classify() - starts the annotation process. Automatically classify images and sorting them based on the predicted class. 
-         */
-        image_classify(): void;
     }
 
     /**
@@ -1089,7 +1047,6 @@ declare module 'neurex' {
         */
         export function RMSprop(decayRate: number, epsilon: number): Function;
     }
-
 
     export interface lossLandscapeOption {
         /** re-render the loss landscape every N epoch. */

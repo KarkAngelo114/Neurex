@@ -108,7 +108,6 @@ class Neurex {
         this.hasInitializedNativeBindings = true;
     }
 
-
     /**
      * @method modelSummary()
      * Shows the model architecture
@@ -424,7 +423,7 @@ class Neurex {
             
         } catch (error) {
             console.log(error);
-            process.exit(1);
+            throw error;
         }
     }
 
@@ -509,7 +508,6 @@ class Neurex {
         
 
     }
-
 
     /**
      * @method add_layer
@@ -605,6 +603,7 @@ class Neurex {
 
         if (!this.hasInitializedNativeBindings) {
             init();
+            this.hasInitializedNativeBindings = true;
         }
 
         this.shuffle = shuffle;
@@ -979,7 +978,7 @@ class Neurex {
         }
         catch (error) {
             console.error(error);
-            return null;
+            throw error;
         }
     }
 
@@ -1270,7 +1269,7 @@ class Neurex {
             this.hasBuilt = true;
         } catch (error) {
             console.error(`${color.red}[BUILD ERROR] ${color.reset}${error.message}`);
-            process.exit(1);
+            throw error;
         }
     }
 
