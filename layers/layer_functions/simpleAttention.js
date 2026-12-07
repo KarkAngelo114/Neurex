@@ -45,10 +45,6 @@ const initParams = (size, shape, layer_data) => {
     };
 }
 
-const determineInferenceType = () => {
-    throw new Error('simple attention layer cannot be an output layer for now');
-}
-
 const feedforward = (data) => {
     const layerData = data.layerData;
     const input = data.input;
@@ -75,10 +71,6 @@ const feedforward = (data) => {
         outputs: output,
         z_values: output,
     };
-}
-
-const getOutputLayerDelta = () => {
-    throw new Error('simple attention layer cannot be an output layer for now');
 }
 
 const projectDeltaBackward = (data) => {

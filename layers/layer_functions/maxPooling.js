@@ -35,19 +35,6 @@ const initParams = (size, shape, layer_data) => {
     }
 }
 
-/**
- * Determeines what is the task the model is trained on
- * @param {Object} layerObject layer configuration object
- * @param {String} lossFunc loss function is used for training
- * @param {Float32Array} trainY target labels 
- * @returns {string} task type
- */
-const determineInferenceType = (layerObject, lossFunc, trainY) => {
-    console.error('Max pooling layer cannot be an output layer for now. Consider use a connected layer as its classifier head');
-    process.exit(1);
-}
-
-
 const feedforward = (data) => {
     const layerData = data.layerData;
     const input = data.input;
@@ -72,12 +59,6 @@ const feedforward = (data) => {
         z_values: output,
     }
 }
-
-const getOutputLayerDelta = () => {
-    console.error('Max pooling layer cannot be an output layer for now. Consider use a connected layer as its classifier head');
-    process.exit(1);
-}
-
 const applyDerivativeAndComputeGradients = (data) => {
 
     const layerData = data.layerData;
@@ -98,8 +79,6 @@ const applyDerivativeAndComputeGradients = (data) => {
 
 module.exports = {
     initParams,
-    determineInferenceType,
     feedforward,
-    getOutputLayerDelta,
     applyDerivativeAndComputeGradients
 }

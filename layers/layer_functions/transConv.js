@@ -1,6 +1,5 @@
-const { red, reset, yellow } = require('../../color-code');
-const activation = require('../../core/bindings');
-const {cacheOutputLayerDelta, transConvForward, scaleDiff, transConvBackward, element_wise_sub, fusedFinalDeltaProjector_ForTransConv} = require("../../core/bindings");
+const {reset, yellow } = require('../../color-code');
+const {transConvForward, transConvBackward, fusedFinalDeltaProjector_ForTransConv} = require("../../core/bindings");
 const { calculateTransposedTensorShape, createTensorBuffer } = require('../../utils/utils');
 const errFlags = require('../../err_flags');
 
@@ -55,24 +54,6 @@ const initParams = (size, shape, layer_data) => {
     
 }
 
-const determineInferenceType = (layerObject, lossFunc, trainY) => {
-
-    if (lossFunc === "mae" || lossFunc === "mse") {
-        return "regression";
-    }
-
-    if (lossFunc === "binary_cross_entropy") {
-        return "binary_classification";
-    }
-
-    if (lossFunc === "categorical_cross_entropy" || lossFunc === "sparse_categorical_cross_entropy") {
-        return "multi_class_classification";
-    }
-
-    //  if none satisfies the conditions above, throw an error
-    throw new Error(`${red}[ERROR]------- Unknown loss function: ${lossFunc}${reset}`);
-}
-
 const feedforward = (data) => {
     const layerData = data.layerData;
     const input = data.input;
@@ -118,55 +99,6 @@ const feedforward = (data) => {
         outputs: activated_output,
         z_values: z_values,
     }
-}
-
-const getOutputLayerDelta = (data) => {
-    const layerObj = data.layerData;
-    const preds = data.predictions;
-    const actuals = data.actuals;
-    const modelID = data.modelID;
-    const lossFunc = data.loss;
-    const zs = data.zs;
-    const storedOutput = layerObj.cache.layer_output;
-    const layerID = layerObj.layerID;
-
-
-    let dActivation = activation.derivatives[layerObj.activation_function.name];
-    let dOutputLayer = new Float32Array(preds.length); 
-
-    if (lossFunc === "categorical_cross_entropy" || lossFunc === "binary_cross_entropy") {
-        dOutputLayer = element_wise_sub(preds, actuals, modelID, layerID);
-    }
-    else if (lossFunc === "sparse_categorical_cross_entropy") {
-        dOutputLayer.set(preds);
-        if (!dOutputLayer[actuals[0]]) {
-            throw new Error(`Actual index value not exist in range. Actual target label: ${actuals[0]} | Output layer size: ${preds.length}`)
-        }
-        dOutputLayer[actuals[0]] -= 1;
-                        
-    }
-    else {
-        if (preds.length != actuals.length) {
-            console.error(`[${red}ERROR${reset}] Predictions array is not equal to actuals array. Prediction size: ${preds.length} || Target data output size:${actuals.length}`);
-            throw new Error(errFlags.SHAPE_ERR);
-        }
-
-        const lastLayerZs = zs[zs.length - 1]; 
-        const dAct = dActivation(lastLayerZs, storedOutput, modelID, layerID); 
-
-        dOutputLayer = scaleDiff(preds, actuals, dAct, modelID, layerID);
-
-        if (dOutputLayer.some(v => Number.isNaN(v))) {
-            console.error("Delta of the output layer has NaNs");
-            throw new Error(errFlags.NAN_ERR);
-        } 
-
-    }
-
-    cacheOutputLayerDelta(dOutputLayer, modelID, layerID);
-
-    return dOutputLayer;
-   
 }
 
 const projectDeltaBackward = (data) => {
@@ -238,13 +170,9 @@ const applyDerivativeAndComputeGradients = (data) => {
     return delta;
 }
 
-
-
 module.exports = {
     initParams,
-    determineInferenceType,
     feedforward,
-    getOutputLayerDelta,
     projectDeltaBackward,
     applyDerivativeAndComputeGradients
 }

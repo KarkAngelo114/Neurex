@@ -50,10 +50,6 @@ const initParams = (size, shape, layer_data) => {
     }
 }
 
-const determineInferenceType = () => {
-    throw new Error('multi-head attention layer cannot be an output layer for now');
-}
-
 const feedforward = (data) => {
 
     const layerData = data.layerData;
@@ -83,10 +79,6 @@ const feedforward = (data) => {
         outputs: finalOutput,
         z_values: finalOutput,
     };
-}
-
-const getOutputLayerDelta = () => {
-    throw new Error('multi-head attention layer cannot be an output layer for now');
 }
 
 const projectDeltaBackward = (data) => {
@@ -119,9 +111,7 @@ const applyDerivativeAndComputeGradients = (data) => {
 
 module.exports = {
     initParams,
-    determineInferenceType,
     feedforward,
-    getOutputLayerDelta,
     projectDeltaBackward,
     applyDerivativeAndComputeGradients,
 }

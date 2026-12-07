@@ -10,7 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const nrx = require('../index.js');
+const nrx = require('../../index.js');
 const { Neurex, Layers, losses, optimizers } = nrx;
 
 // Small 3 -> 5 -> 2 MLP used by most tests.
@@ -352,6 +352,24 @@ describe('saveModel()/loadSavedModel()', () => {
             restore();
         }
     });
+
+    test('saveModel() stores miscellaneous data that get_miscellaneous_data() returns', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            const metadata = { author: 'test-suite', task: 'smoke' };
+
+            model.saveModel('with-metadata', metadata);
+
+            const loaded = new Neurex();
+            await loaded.loadSavedModel('with-metadata.nrx');
+
+            expect(loaded.get_miscellaneous_data()).toEqual(metadata);
+        } finally {
+            restore();
+        }
+    });
 });
 
 describe('pop()/add_layer()', () => {
@@ -375,5 +393,67 @@ describe('pop()/add_layer()', () => {
 
     test('pop() on an empty model throws', () => {
         expect(() => new Neurex().pop()).toThrow();
+    });
+});
+
+describe('model config and metadata', () => {
+    test('get_model_config() returns version, ids, shapes and layers', () => {
+        const { model } = buildMLP();
+        const config = model.get_model_config();
+
+        expect(typeof config.neurex_version).toBe('string');
+        expect(config.modelID).toBe(model.modelID);
+        expect(config.input_shape).toEqual([1, 1, 3, 1]);
+        expect(config.input_size).toBe(3);
+        expect(config.output_shape).toEqual([1, 1, 2]);
+        expect(config.output_size).toBe(2);
+        expect(config.model).toBe(model.layers);
+    });
+
+    test('set_model_config() restores a model config on a new instance', () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            const config = model.get_model_config();
+
+            const restored = new Neurex();
+            restored.set_model_config(config);
+
+            expect(restored.modelID).toBe(model.modelID);
+            expect(restored.num_layers).toBe(2);
+            expect(restored.getInputSize()).toBe(3);
+            expect(restored.getTensorShape()).toEqual([1, 1, 3, 1]);
+
+            const { predictions } = restored.feedforward(new Float32Array([0.1, 0.2, 0.3]));
+            expect(predictions.length).toBe(2);
+        } finally {
+            restore();
+        }
+    });
+
+    test('configure() rejects a negative checkpoint interval', () => {
+        const restore = silenceConsole();
+
+        try {
+            expect(() => new Neurex().configure({ checkpoint_per_epoch: -1 })).toThrow();
+        } finally {
+            restore();
+        }
+    });
+});
+
+describe('releaseMem()', () => {
+    test('currently throws ReferenceError: BooleanAvailability is not defined (defect logged)', () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            // releaseMem() -> shutdown() in core/bindings/entry.js references
+            // BooleanAvailability without importing it. Logged in TEST_REPORT.txt.
+            expect(() => model.releaseMem()).toThrow(ReferenceError);
+        } finally {
+            restore();
+        }
     });
 });

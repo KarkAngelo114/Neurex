@@ -19,10 +19,6 @@ const initParams = (size, shape, layer_data) => {
         outputShape: shape,
         paramShape: [size],
     };
-};
-
-const determineInferenceType = () => {
-    throw new Error("[ERROR] LayerNorm cannot be used as an output layer.");
 }
 
 const feedforward = (data) => {
@@ -51,10 +47,6 @@ const feedforward = (data) => {
         outputs: outputs, 
         z_values: outputs, 
     };
-};
-
-const getOutputLayerDelta = () => {
-    throw new Error("[ERROR] LayerNorm cannot be used as an output layer.");
 }
 
 const applyDerivativeAndComputeGradients = (data) => {
@@ -80,8 +72,6 @@ const applyDerivativeAndComputeGradients = (data) => {
 
 module.exports = {
     initParams,
-    determineInferenceType,
     feedforward,
-    getOutputLayerDelta,
     applyDerivativeAndComputeGradients,
 }

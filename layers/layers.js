@@ -1,9 +1,7 @@
 /**
  * This is the Layers class, each layers (except inputShape()) has their own:
  * - initParams()
- * - determineInferenceType()
  * - feedforward()
- * - getOutputLayerDelta()
  * - projectDeltaBackward() 
  * - applyDerivativeAndComputeGradients()
  *
@@ -62,7 +60,6 @@ class Layers {
             isParametric: false,
             initParams: (size, shape, layer_data) => reshaper.initParams(size, shape, layer_data),
             feedforward: (data) => reshaper.feedforward(data),
-            getOutputLayerDelta: () => {  throw new Error('[ERROR]------- reshape cannot be an output layer') },
             projectDeltaBackward: (data) => data.delta,
             applyDerivativeAndComputeGradients: (data) => reshaper.applyDerivativeAndComputeGradients(data)
         }
@@ -92,7 +89,6 @@ class Layers {
             isParametric: true,
             initParams: (size, shape, layer_data) => embedding.initParams(size, shape, layer_data),
             feedforward: (data) => embedding.feedforward(data),
-            getOutputLayerDelta: () => embedding.getOutputLayerDelta(),
             projectDeltaBackward: (data) => data.delta,
             applyDerivativeAndComputeGradients: (data) => embedding.applyDerivativeAndComputeGradients(data)
         }
@@ -149,7 +145,6 @@ class Layers {
                 isParametric: true,
                 initParams: (size, shape, layer_data) => ann.initParams(size, shape, layer_data),
                 feedforward: (data) => ann.feedforward(data),
-                getOutputLayerDelta: (data) => ann.getOutputLayerDelta(data),
                 projectDeltaBackward: (data) => ann.projectDeltaBackward(data),
                 applyDerivativeAndComputeGradients: (data) => ann.applyDerivativeAndComputeGradients(data),
             };
@@ -208,7 +203,6 @@ class Layers {
                 isParametric: true,
                 initParams: (size, shape, layer_data) => cnn.initParams(size, shape, layer_data),
                 feedforward: (data) => cnn.feedforward(data),
-                getOutputLayerDelta: () => cnn.getOutputLayerDelta(),
                 projectDeltaBackward: (data) => cnn.projectDeltaBackward(data),
                 applyDerivativeAndComputeGradients: (data) => cnn.applyDerivativeAndComputeGradients(data),
             }
@@ -254,7 +248,6 @@ class Layers {
                 isParametric: false,
                 initParams: (size, shape, layer_data) => maxpool.initParams(size, shape, layer_data),
                 feedforward: (data) => maxpool.feedforward(data),
-                getOutputLayerDelta: () => maxpool.getOutputLayerDelta(),
                 projectDeltaBackward: (data) => data.delta, // pass through
                 applyDerivativeAndComputeGradients: (data) => maxpool.applyDerivativeAndComputeGradients(data),
             }
@@ -290,7 +283,6 @@ class Layers {
                 isParametric: true,
                 initParams: (size, shape, layer_data) => rnn.initParams(size, shape, layer_data),
                 feedforward: (data) => rnn.feedforward(data),
-                getOutputLayerDelta: (data) => rnn.getOutputLayerDelta(data),
                 projectDeltaBackward: (data) => rnn.projectDeltaBackward(data),
                 applyDerivativeAndComputeGradients: (data) => rnn.applyDerivativeAndComputeGradients(data), 
             }
@@ -300,7 +292,6 @@ class Layers {
             throw error;
         }
     }
-
 
     /**
      * 
@@ -348,7 +339,6 @@ class Layers {
                 isParametric: true,
                 initParams: (size, shape, layer_data) => trans.initParams(size, shape, layer_data),
                 feedforward: (data) => trans.feedforward(data),
-                getOutputLayerDelta: (data) => trans.getOutputLayerDelta(data),
                 projectDeltaBackward: (data) => trans.projectDeltaBackward(data),
                 applyDerivativeAndComputeGradients: (data) => trans.applyDerivativeAndComputeGradients(data),
             }
@@ -380,7 +370,6 @@ class Layers {
             isParametric: true,
             initParams: (size, shape, layer_data) => simple_attention.initParams(size, shape, layer_data),
             feedforward: (data) => simple_attention.feedforward(data),
-            getOutputLayerDelta: () => simple_attention.getOutputLayerDelta(),
             projectDeltaBackward: (data) => simple_attention.projectDeltaBackward(data),
             applyDerivativeAndComputeGradients: (data) => simple_attention.applyDerivativeAndComputeGradients(data),
         };
@@ -413,7 +402,6 @@ class Layers {
                 isParametric: true,
                 initParams: (size, shape, layer_data) => mha.initParams(size, shape, layer_data),
                 feedforward: (data) => mha.feedforward(data),
-                getOutputLayerDelta: (data) => mha.getOutputLayerDelta(data),
                 projectDeltaBackward: (data) => mha.projectDeltaBackward(data),
                 applyDerivativeAndComputeGradients: (data) => mha.applyDerivativeAndComputeGradients(data),
             }
@@ -439,7 +427,6 @@ class Layers {
             isParametric: true,
             initParams: (size, shape, layer_data) => normModule.initParams(size, shape, layer_data),
             feedforward: (data) => normModule.feedforward(data),
-            getOutputLayerDelta: () => normModule.getOutputLayerDelta(),
             projectDeltaBackward: (data) => data.delta,
             applyDerivativeAndComputeGradients: (data) => normModule.applyDerivativeAndComputeGradients(data),
         }

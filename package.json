@@ -36,8 +36,18 @@
     }
   },
   "scripts": {
-    "test": "jest",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "sync": "cls && node workflow"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/tests/**/*.test.js"
+    ],
+    "reporters": [
+      "default",
+      "<rootDir>/tests/jest-reporter.js"
+    ]
   },
   "dependencies": {
     "onnx-buf": "^1.20.0-1",
@@ -45,6 +55,7 @@
     "ws": "8.21.1"
   },
   "devDependencies": {
+    "exceljs": "^4.4.0",
     "jest": "^30.5.2"
   }
 }

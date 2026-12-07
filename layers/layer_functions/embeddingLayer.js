@@ -56,18 +56,6 @@ const initParams = (size, shape, layer_data) => {
     }
 }
 
-/**
- * Determeines what is the task the model is trained on
- * @param {Object} layerObject layer configuration object
- * @param {String} lossFunc loss function is used for training
- * @param {Float32Array} trainY target labels 
- * @returns {string} task type
- */
-const determineInferenceType = (layerObject, lossFunc, trainY) => {
-    console.error('Embedding layer cannot be an output layer.');
-    process.exit(1);
-}
-
 const feedforward = (data) => {
     const layerData = data.layerData;
     const embeddingDim = layerData.embeddingDim;
@@ -94,11 +82,6 @@ const feedforward = (data) => {
         outputs: output, 
         z_values: output,
     };
-}
-
-const getOutputLayerDelta = () => {
-    console.error('Embedding layer cannot be an output layer.');
-    process.exit(1);
 }
 
 const applyDerivativeAndComputeGradients = (data) => {
@@ -129,8 +112,6 @@ const applyDerivativeAndComputeGradients = (data) => {
 
 module.exports = {
     initParams,
-    determineInferenceType,
     feedforward,
-    getOutputLayerDelta,
     applyDerivativeAndComputeGradients
 }

@@ -3,7 +3,6 @@ const {  calculateTensorShape, createTensorBuffer } = require("../../utils/utils
 const errFlags = require('../../err_flags');
 
 
-
 /**
  * Initialized parameters for this layer
  * @param {Number} size number of neurons for this layer 
@@ -56,10 +55,6 @@ const initParams = (size, shape, layer_data) => {
     
 }
 
-const determineInferenceType = () => {
-    throw new Error('Convolutional layer cannot be an output layer for now');
-}
-
 const feedforward = (data) => {
     const layerData = data.layerData;
     const kernelShape = layerData.weightShape;
@@ -102,10 +97,6 @@ const feedforward = (data) => {
         outputs: activated_output,
         z_values: z_values,
     };
-}
-
-const getOutputLayerDelta = () => {
-    throw new Error('Convolutional layer cannot be an output layer for now. Consider use a connected layer as its classifier head');
 }
 
 const projectDeltaBackward = (data) => {
@@ -171,9 +162,7 @@ const applyDerivativeAndComputeGradients = (data) => {
 
 module.exports = {
     initParams,
-    determineInferenceType,
     feedforward,
-    getOutputLayerDelta,
     projectDeltaBackward,
     applyDerivativeAndComputeGradients
 }

@@ -1,0 +1,69 @@
+/**
+ * Public tokenizer utilities: tokenize(), buildVocab(), buildWord2Id() and
+ * Encode().
+ */
+
+const nrx = require('../../index.js');
+const { tokenize, buildVocab, buildWord2Id, Encode } = nrx.preprocesors;
+
+describe('tokenize()', () => {
+    test('lowercases and separates words and punctuation', () => {
+        expect(tokenize('Hello, World!')).toEqual(['hello', ',', 'world', '!']);
+    });
+
+    test('keeps numeric tokens and apostrophes inside words', () => {
+        expect(tokenize("It's 2026")).toEqual(["it's", '2026']);
+    });
+
+    test('pads to the minimum length when options are provided', () => {
+        const tokens = tokenize('hi', { minLen: 5, filler: '<PAD>' });
+
+        expect(tokens).toHaveLength(5);
+        expect(tokens.filter((token) => token === '<PAD>')).toHaveLength(4);
+    });
+
+    test('uses default filler and minLen when omitted', () => {
+        const tokens = tokenize('hi', {});
+
+        expect(tokens).toHaveLength(10);
+        expect(tokens.slice(1)).toEqual(Array(9).fill('<NONE>'));
+    });
+});
+
+describe('buildVocab()', () => {
+    test('deduplicates tokens across a corpus', () => {
+        // flatMap passes its index as the tokenizer's options argument, so each
+        // sentence is padded to 10 tokens before the vocabulary is built.
+        // Characterized here; logged in TEST_REPORT.txt.
+        expect(buildVocab(['hello world', 'world of code']))
+            .toEqual(['hello', 'world', 'of', 'code', '<NONE>']);
+    });
+
+    test('accepts a single sentence', () => {
+        expect(buildVocab('one two two')).toEqual(['one', 'two']);
+    });
+});
+
+describe('buildWord2Id()', () => {
+    test('reserves <PAD> and <UNK> before assigning token IDs', () => {
+        const word2id = buildWord2Id(['hello', 'world']);
+
+        expect(word2id).toEqual({ '<PAD>': 0, '<UNK>': 1, hello: 2, world: 3 });
+    });
+});
+
+describe('Encode()', () => {
+    const word2id = buildWord2Id(['hello', 'world']);
+
+    test('maps known tokens to IDs and pads to max_length', () => {
+        expect(Encode('hello world', word2id, 5)).toEqual([2, 3, 0, 0, 0]);
+    });
+
+    test('uses <UNK> for unknown tokens', () => {
+        expect(Encode('hello unknown', word2id, 2)).toEqual([2, 1]);
+    });
+
+    test('truncates sequences longer than max_length', () => {
+        expect(Encode('hello world hello', word2id, 2)).toEqual([2, 3]);
+    });
+});
