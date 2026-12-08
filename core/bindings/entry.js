@@ -3,14 +3,15 @@ const float32_Modules = require('./float32Ops');
 const { globalState } = require('../../gpu/modeSelector'); 
 const { red, reset, yellow } = require('../../color-code');
 const errFlags = require('../../err_flags');
-const {computeBackend, device} = globalState();
 
 let addon;
 let functions;
 
 const init = () => {    
 
-    try { 
+    try {
+
+        const {computeBackend, device} = globalState(); 
 
         if (computeBackend === "pure-js") {
             console.log(`${yellow}[INFO]${reset} Defaulting to pure JS implementation. To speed things up, consider using native C++ bindigs by setting your compute backend to "cpu" if you have dedicated GPUs, consider using "opencl"`);
@@ -70,6 +71,7 @@ const init = () => {
 }
 
 const shutdown = (modelID) => {
+    const {computeBackend} = globalState();
     if (computeBackend === "opencl") {
         addon.shutdown();
         addon.ReleaseParams(modelID);
