@@ -4,33 +4,46 @@ const errFlags = require("../err_flags");
 const { createTensorBuffer } = require('../utils/utils');
 const UUID = require('crypto');
 
-const SparseCategoricalCrossEntropy = (ignore_index = null,  epsilon = 1e-15) => {
+const SparseCategoricalCrossEntropy = (ignore_index = -1,  epsilon = 1e-15) => {
     return {
         name: "SparseCategoricalCrossEntropy",
+        ignore_index,
         run: (data) => {
             const preds = data.predictions; // predictions
             const indexes = data.actuals; // index are the target labels
+            const validIndexes = [];
 
-            // an index (target label) must not be greater than the logits vector length to avoid out-of-bounds modification
-            if (Math.max(...indexes) > preds.length) {
-                console.error("[Error] An index must not be greater than the vector length. Check how many classes you have and output size of your model.");
-                console.log(`Vector size: ${preds.length} but an index value "${Math.max(...indexes)}" was found.`);
-                throw new Error(errFlags.ERR_TENSOR_SHAPE_INCOMPATIBLE);
+            for (const index of indexes) {
+                if (ignore_index >= 0 && index === ignore_index) {
+                    continue;
+                }
+                if (!Number.isInteger(index)) {
+                    throw new Error(errFlags.ERR_TENSOR_SHAPE_INCOMPATIBLE);
+                }
+                if (index < 0) {
+                    console.error("The indexes array has a negative number");
+                    throw new Error(errFlags.NEGATIVE_NUMBER_ARGUMENT);
+                }
+                if (index >= preds.length) {
+                    console.error("[Error] A target index must be smaller than the prediction vector length. Check how many classes you have and the output size of your model.");
+                    console.log(`Vector size: ${preds.length} but an index value "${index}" was found.`);
+                    throw new Error(errFlags.ERR_TENSOR_SHAPE_INCOMPATIBLE);
+                }
+                validIndexes.push(index);
             }
 
-            if (indexes.some(v => v < 0)) {
-                console.error("The indexes array has a negative number")
-                throw new Error(errFlags.NEGATIVE_NUMBER_ARGUMENT);
+            if (validIndexes.length === 0) {
+                return {
+                    output: new Float32Array(preds.length),
+                    loss: 0,
+                    skipUpdate: true
+                };
             }
 
-            // compute loss
-            const loss = sparse_categorical_cross_entropy(preds, indexes, epsilon, ignore_index);
+            const loss = sparse_categorical_cross_entropy(preds, validIndexes, epsilon, ignore_index);
 
-            // get the output layer delta
-            for (let i = 0; i < indexes.length; i++) {
-                if (ignore_index && indexes[i] == ignore_index) continue;
-
-                preds[indexes[i]] -= 1;
+            for (const index of validIndexes) {
+                preds[index] -= 1;
             }
 
             if (Number.isNaN(loss)) {
@@ -45,7 +58,7 @@ const SparseCategoricalCrossEntropy = (ignore_index = null,  epsilon = 1e-15) =>
 
             return {
                 output: preds,
-                loss: loss
+                loss
             }
         }
     }

@@ -43,9 +43,23 @@ describe('SparseCategoricalCrossEntropy', () => {
             actuals: [0, 1]
         });
 
-        // The loss is still divided by the full target count even though the
-        // ignored index is skipped. Characterized here; logged as a defect.
-        expect(result.loss).toBeCloseTo(-Math.log(0.8) / 2, 5);
+        expect(result.loss).toBeCloseTo(-Math.log(0.8), 5);
+        expect(Array.from(result.output)).toEqual([
+            expect.closeTo(-0.2, 5),
+            expect.closeTo(0.2, 5)
+        ]);
+    });
+
+    test('returns zero loss and delta when every target is ignored', () => {
+        const loss = losses.SparseCategoricalCrossEntropy(100);
+        const result = loss.run({
+            predictions: new Float32Array([0.8, 0.2]),
+            actuals: [100]
+        });
+
+        expect(result.loss).toBe(0);
+        expect(Array.from(result.output)).toEqual([0, 0]);
+        expect(result.skipUpdate).toBe(true);
     });
 
     test('rejects a negative target index', () => {
@@ -55,6 +69,17 @@ describe('SparseCategoricalCrossEntropy', () => {
             predictions: new Float32Array([0.5, 0.5]),
             actuals: [-1]
         })).toThrow();
+    });
+
+    test('rejects an index equal to the prediction length before changing predictions', () => {
+        const loss = losses.SparseCategoricalCrossEntropy();
+        const predictions = new Float32Array([0.5, 0.5]);
+
+        expect(() => loss.run({
+            predictions,
+            actuals: [0, 2]
+        })).toThrow('ERR_TENSOR_SHAPE_INCOMPATIBLE');
+        expect(Array.from(predictions)).toEqual([0.5, 0.5]);
     });
 });
 

@@ -1,0 +1,16 @@
+Sparse categorical cross-entropy ignore_index fix
+
+Changes verified:
+- Ignored labels produce zero loss and a zero output delta.
+- Ignored labels are excluded from the loss denominator and training accuracy.
+- An ignored sentinel may be outside the prediction vector, such as 100 for 2 classes.
+- Training skips backpropagation and parameter updates for ignored-only batches.
+- Non-ignored labels are validated before prediction indexing.
+
+Focused command:
+npm test -- --runInBand --runTestsByPath tests/losses/losses.test.js tests/core/neurex.test.js -t "honours ignore_index|returns zero loss|marks ignored sparse targets|does not update parameters"
+Result: 2 suites passed; 4 selected tests passed.
+
+Broader related test run:
+npm test -- --runInBand --runTestsByPath tests/losses/losses.test.js tests/core/neurex.test.js
+Result: loss tests passed. The core suite has an unrelated existing failure: the releaseMem test expects a ReferenceError, but releaseMem does not throw.

@@ -752,14 +752,12 @@ class Neurex {
                 // batch size
                 for (let batchStart = 0; batchStart < trainX.length; batchStart += batchSize) {
 
-                    numBatches++;
-
                     const currentBatch = Math.floor(batchStart / batchSize) + 1;
 
                     const batchEnd = Math.min(batchStart + batchSize, trainX.length);
-                    const actualBatchSize = batchEnd - batchStart;
 
-                    let batchLoss = 0;                  
+                    let batchLoss = 0;
+                    let trainableSamples = 0;
 
                     // Accumulate gradients for each sample in the batch
                     for (let batchPosition = batchStart; batchPosition < batchEnd; batchPosition++) {
@@ -774,21 +772,29 @@ class Neurex {
                         const {predictions, activations, zs} = this.feedforward(input);
 
                         // compute loss and get the output layer delta
-                        const {outputLayerDelta, loss} = this.calculateLoss({
+                        const {outputLayerDelta, loss, skipUpdate} = this.calculateLoss({
                             predictions: predictions, 
                             actuals: actual, 
                             zs: zs, 
                             loss: lossFunc
                         });
                         
+                        if (skipUpdate) {
+                            continue;
+                        }
+
                         batchLoss += loss
+                        trainableSamples++;
 
                         // backprogate
                         this.backpropagation(activations, zs, outputLayerDelta);
                     }
 
-                    batchLoss /= actualBatchSize;
-                    totalepochLoss += batchLoss;
+                    if (trainableSamples > 0) {
+                        batchLoss /= trainableSamples;
+                        totalepochLoss += batchLoss;
+                        numBatches++;
+                    }
                     
                     const progressWidth = 20;
                     const filledProgress = Math.ceil((currentBatch / totalBatches) * progressWidth);
@@ -803,19 +809,21 @@ class Neurex {
                     // This section is the for updating weights and biases.
                     // The remaining steps ahead are scaling accumulated gradients, gradient clipping and using the optimizer for param updates
                     // before uploading to global store and resets gradient accumulators back to zeroes.
-                    this.updateParams({
-                        batchSize: batchSize, 
-                        previousEpochLoss: previousEpochLoss, 
-                        epoch: epoch, 
-                        current_epoch: current_epoch, 
-                        trainingFeatureSize: trainX[0].length
-                    });
+                    if (trainableSamples > 0) {
+                        this.updateParams({
+                            batchSize: trainableSamples,
+                            previousEpochLoss: previousEpochLoss,
+                            epoch: epoch,
+                            current_epoch: current_epoch,
+                            trainingFeatureSize: trainX[0].length
+                        });
+                    }
 
                     this.zeroGrads();
 
                 }
 
-                let AverageEpochLoss = totalepochLoss / numBatches; 
+                let AverageEpochLoss = numBatches > 0 ? totalepochLoss / numBatches : 0;
                 let setColor = AverageEpochLoss > 0.9 ? color.red : 
                                 AverageEpochLoss > 0.5 ? color.orange :
                                 AverageEpochLoss > 0.1 ? color.yellow :
@@ -842,7 +850,12 @@ class Neurex {
                         epochPredictions.push(new Float32Array(predictions));
                     }
 
-                    accuracy = this.#calculateClassificationAccuracy(epochPredictions, trainY, lossFunc.name);
+                    accuracy = this.#calculateClassificationAccuracy(
+                        epochPredictions,
+                        trainY,
+                        lossFunc.name,
+                        lossFunc.ignore_index
+                    );
 
                     let accuracyColor = accuracy > 90 ? color.green :
                                     accuracy > 85 ? color.lime :
@@ -1069,7 +1082,7 @@ class Neurex {
         }
 
         // run the loss function
-        const {output, loss} =  lossFunction.run(lossCalculationData);
+        const {output, loss, skipUpdate = false} = lossFunction.run(lossCalculationData);
 
         if (output.length == 0 || (loss === undefined || Number.isNaN(loss))) {
             console.error("Loss function didn't return a delta loss vector and/or loss. Have you forgot to return these values?");
@@ -1080,7 +1093,8 @@ class Neurex {
 
         return {
             loss: loss,
-            outputLayerDelta: output
+            outputLayerDelta: output,
+            skipUpdate
         }
     }
 
@@ -1374,12 +1388,19 @@ class Neurex {
         }
     }
 
-    #calculateClassificationAccuracy(predictions, actuals, lossType) {
+    #calculateClassificationAccuracy(predictions, actuals, lossType, ignoreIndex = -1) {
         let correctPredictions = 0;
+        let evaluatedPredictions = 0;
 
         for (let i = 0; i < predictions.length; i++) {
             let predictedLabel;
             let actualLabel;
+
+            if (lossType === 'SparseCategoricalCrossEntropy' &&
+                ignoreIndex >= 0 &&
+                actuals[i][0] === ignoreIndex) {
+                continue;
+            }
 
             if (lossType === 'BinaryCrossEntropy') {
                 predictedLabel = predictions[i][0] >= 0.5 ? 1 : 0;
@@ -1397,9 +1418,10 @@ class Neurex {
             if (predictedLabel === actualLabel) {
                 correctPredictions++;
             }
+            evaluatedPredictions++;
         }
 
-        return (correctPredictions / predictions.length) * 100;
+        return evaluatedPredictions === 0 ? 0 : (correctPredictions / evaluatedPredictions) * 100;
     }
 
     #recalculateShape() {

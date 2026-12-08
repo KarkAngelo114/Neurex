@@ -165,6 +165,21 @@ describe('manual training primitives', () => {
         expect(result.outputLayerDelta.length).toBe(2);
     });
 
+    test('calculateLoss() marks ignored sparse targets to skip optimizer updates', () => {
+        const { model } = buildMLP();
+        const { predictions } = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
+
+        const result = model.calculateLoss({
+            loss: losses.SparseCategoricalCrossEntropy(100),
+            predictions,
+            actuals: [100]
+        });
+
+        expect(result.loss).toBe(0);
+        expect(result.skipUpdate).toBe(true);
+        expect(Array.from(result.outputLayerDelta)).toEqual([0, 0]);
+    });
+
     test('calculateLoss() rejects a non-object loss config', () => {
         const { model } = buildMLP();
         const { predictions } = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
@@ -217,6 +232,27 @@ describe('manual training primitives', () => {
 });
 
 describe('train()', () => {
+    test('does not update parameters for a batch containing only ignored sparse targets', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            const before = Float32Array.from(model.layers[0].weights);
+            const updateParams = jest.spyOn(model, 'updateParams');
+
+            await model.train(
+                [[0.2, 0.5, 0.1]],
+                [[100]],
+                { loss: losses.SparseCategoricalCrossEntropy(100), epoch: 1 }
+            );
+
+            expect(updateParams).not.toHaveBeenCalled();
+            expect(Array.from(model.layers[0].weights)).toEqual(Array.from(before));
+        } finally {
+            restore();
+        }
+    });
+
     test('runs a short training loop and learns a monotonic relationship', async () => {
         const restore = silenceConsole();
 

@@ -1,4 +1,3 @@
-// ==================== Recurrent (RNN) kernels ====================
 
 /**
  * Computes the pre-activation values (z) of one timestep:
@@ -55,44 +54,18 @@ __kernel void recurrent_delta(
     __global float* delta_out,
     const int units,
     const int hasUpperDelta,
-    const int deltaIncludesDerivative)
+    const int deltaIncludesDerivative,
+    const int upperDeltaOffset)
 {
     int j = get_global_id(0);
     if (j >= units) return;
 
     if (deltaIncludesDerivative) {
-        delta_out[j] = (hasUpperDelta ? upper_delta[j] : 0.0f) + derivative[j] * future_delta[j];
+        delta_out[j] = (hasUpperDelta ? upper_delta[upperDeltaOffset + j] : 0.0f) + derivative[j] * future_delta[j];
     } else {
-        float totalDelta = future_delta[j] + (hasUpperDelta ? upper_delta[j] : 0.0f);
+        float totalDelta = future_delta[j] + (hasUpperDelta ? upper_delta[upperDeltaOffset + j] : 0.0f);
         delta_out[j] = derivative[j] * totalDelta;
     }
-}
-
-/**
- * Softmax flavour of the delta computation. `probabilities` is the activation output
- * of the timestep (softmax probabilities) and `delta_vector` is either the future
- * delta (when it already includes the derivative) or the total delta of the timestep.
- * `dot_product` is the host-side reduction of probabilities . delta_vector, matching
- * the CPU `DSOFTMAX` helper.
- */
-__kernel void recurrent_softmax_delta(
-    __global const float* probabilities,
-    __global const float* delta_vector,
-    __global const float* upper_delta,
-    __global float* delta_out,
-    const int units,
-    const float dot_product,
-    const int hasUpperDelta,
-    const int deltaIncludesDerivative)
-{
-    int j = get_global_id(0);
-    if (j >= units) return;
-
-    float softmaxDelta = probabilities[j] * (delta_vector[j] - dot_product);
-
-    // In the "delta already includes the derivative" mode the direct upper delta is added
-    // after the derivative has been applied to the future delta.
-    delta_out[j] = softmaxDelta + ((deltaIncludesDerivative && hasUpperDelta) ? upper_delta[j] : 0.0f);
 }
 
 /**
