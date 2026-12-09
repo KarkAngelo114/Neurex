@@ -1,3 +1,9 @@
+// Marks the last symbol of a word so BPE can learn suffixes (e.g. "ing</w>").
+const BPE_END_OF_WORD = "";
+const BPE_SPECIAL_TOKENS = ["<PAD>", "<UNK>"];
+// NUL keeps pair keys unambiguous (symbols themselves never contain NUL).
+const BPE_PAIR_SEPARATOR = "\u0000";
+
 const tokenize = (sentence, options) => {
     const tokenize = sentence.toLowerCase().match(/<\/?[\p{L}][\p{L}\p{N}-]*>|[\p{L}]+(?:'[\p{L}]+)*|\p{N}+|[^\p{L}\p{N}\s]/gu) || [];
     
@@ -63,7 +69,6 @@ const buildVocab = (sentences, tokenization_level = "word-level") => {
     
 };
 
-
 const buildWord2Id = (vocab) => {
     const SPECIAL_TOKENS = ["<PAD>", "<UNK>"];
     return Object.fromEntries(
@@ -73,9 +78,11 @@ const buildWord2Id = (vocab) => {
 
 // Encode now just uses the pre-built word2id
 const Encode = (sentence, word2id, options) => {
-    const max_length = options?.max_length || 10;
-    const padding_position = options?.padding_position || "right"; // default is right
-    const tokenization_level = options?.tokenization_level || "word-level"
+    // Accept either an options object or a plain number for `max_length`.
+    const encodeOptions = typeof options === "number" ? { max_length: options } : (options || {});
+    const max_length = encodeOptions.max_length || 10;
+    const padding_position = encodeOptions.padding_position || "right"; // default is right
+    const tokenization_level = encodeOptions.tokenization_level || "word-level"
 
     let token_array;
 
@@ -97,7 +104,7 @@ const Encode = (sentence, word2id, options) => {
         const needed_length = max_length - token_array.length;
         const pad = new Array(needed_length).fill(0);
 
-        if (padding_position.tolowerCase() === "left") {
+        if (padding_position.toLowerCase() === "left") {
             token_array = [...pad, ...token_array];
         }
         else {
@@ -113,9 +120,179 @@ const Encode = (sentence, word2id, options) => {
     return token_array;
 };
 
+
+
+// "low" -> ["l", "o", "w</w>"]
+const splitWordIntoSymbols = (word) => {
+    const symbols = Array.from(word);
+    if (symbols.length > 0) {
+        symbols[symbols.length - 1] += BPE_END_OF_WORD;
+    }
+    return symbols;
+};
+
+// Counts adjacent symbol pairs across every word, weighted by word frequency.
+const countBpePairs = (wordFrequencies) => {
+    const pairCounts = new Map();
+
+    for (const [symbols, frequency] of wordFrequencies) {
+        for (let i = 0; i < symbols.length - 1; i++) {
+            const pairKey = symbols[i] + BPE_PAIR_SEPARATOR + symbols[i + 1];
+            pairCounts.set(pairKey, (pairCounts.get(pairKey) || 0) + frequency);
+        }
+    }
+
+    return pairCounts;
+};
+
+// Replaces every occurrence of `left` + `right` in `symbols` with the merged
+// symbol. Mutates the array in place (its reference is the Map key).
+const applyBpeMerge = (symbols, left, right) => {
+    let i = 0;
+    while (i < symbols.length - 1) {
+        if (symbols[i] === left && symbols[i + 1] === right) {
+            symbols.splice(i, 2, left + right);
+            // Stay at `i`: the merged symbol may pair with the next one.
+        } else {
+            i++;
+        }
+    }
+};
+
+/**
+ * Trains a tokenizer on a corpus.
+ *
+ * @param {string|string[]} corpus A sentence or an array of sentences.
+ * @param {{ type?: string, vocabSize?: number }} [options]
+ * @returns {{ type: string, vocabSize: number, vocab: string[], word2id: Object, merges: Array<[string, string]>, encode: Function }}
+ */
+const trainTokenizer = (corpus, options = {}) => {
+    const type = (options.type || "bpe").toLowerCase();
+    const requestedVocabSize = Number.isInteger(options.vocabSize) ? options.vocabSize : 8000;
+
+    if (type !== "bpe") {
+        throw new Error("UNKNOWN_TOKENIZER_TYPE: only 'bpe' is supported");
+    }
+    if (requestedVocabSize < BPE_SPECIAL_TOKENS.length + 1) {
+        throw new Error("INVALID_VOCAB_SIZE: vocabSize must be at least 3");
+    }
+    if (typeof corpus !== "string" && !Array.isArray(corpus)) {
+        throw new Error("INVALID_CORPUS: expected a string or an array of strings");
+    }
+
+    // Tokenize the corpus with the existing word tokenizer and count words.
+    const sentences = Array.isArray(corpus) ? corpus : [corpus];
+    const wordTokenCounts = new Map();
+
+    for (const sentence of sentences) {
+        for (const token of tokenize(String(sentence))) {
+            wordTokenCounts.set(token, (wordTokenCounts.get(token) || 0) + 1);
+        }
+    }
+
+    if (wordTokenCounts.size === 0) {
+        throw new Error("EMPTY_CORPUS: no tokens were found in the corpus");
+    }
+
+    // Each unique word is stored as its current symbols + corpus frequency.
+    const wordFrequencies = new Map();
+    for (const [token, frequency] of wordTokenCounts) {
+        wordFrequencies.set(splitWordIntoSymbols(token), frequency);
+    }
+
+    // Start the vocabulary with special tokens and every character in the corpus.
+    const vocabulary = new Set(BPE_SPECIAL_TOKENS);
+    for (const symbols of wordFrequencies.keys()) {
+        for (const symbol of symbols) {
+            vocabulary.add(symbol);
+        }
+    }
+
+    const merges = [];
+
+    // Learn merges until the vocabulary reaches the requested size.
+    while (vocabulary.size < requestedVocabSize) {
+        const pairCounts = countBpePairs(wordFrequencies);
+
+        let bestPairKey = null;
+        let bestPairCount = 0;
+
+        for (const [pairKey, count] of pairCounts) {
+            if (count > bestPairCount) {
+                bestPairCount = count;
+                bestPairKey = pairKey;
+            }
+        }
+
+        if (bestPairKey === null) {
+            break; // No adjacent pairs remain (all words are single symbols).
+        }
+
+        const [left, right] = bestPairKey.split(BPE_PAIR_SEPARATOR);
+        merges.push([left, right]);
+        vocabulary.add(left + right);
+
+        for (const symbols of wordFrequencies.keys()) {
+            applyBpeMerge(symbols, left, right);
+        }
+    }
+
+    const vocab = [...vocabulary];
+    const word2id = Object.fromEntries(vocab.map((token, index) => [token, index]));
+    const padId = word2id["<PAD>"];
+    const unkId = word2id["<UNK>"];
+
+    // Applies the learned merges, in rank order, to a single word.
+    const encodeWord = (word) => {
+        const symbols = splitWordIntoSymbols(word);
+
+        for (const [left, right] of merges) {
+            applyBpeMerge(symbols, left, right);
+        }
+
+        return symbols.map((symbol) => (word2id[symbol] ?? unkId));
+    };
+
+    /**
+     * Encodes text into token IDs.
+     *
+     * @param {string} text Input sentence or prompt.
+     * @param {{ maxLength?: number, padding_position?: "left"|"right" }} [encodeOptions]
+     * @returns {number[]} Token IDs. When `maxLength` is given, the result is
+     * truncated to it and padded with `<PAD>` (id 0) to reach that length.
+     */
+    const encode = (text, encodeOptions = {}) => {
+        const maxLength = encodeOptions.maxLength;
+        const paddingPosition = (encodeOptions.padding_position || "right").toLowerCase();
+
+        let ids = tokenize(String(text)).flatMap(encodeWord);
+
+        if (Number.isInteger(maxLength) && maxLength > 0) {
+            if (ids.length > maxLength) {
+                ids = ids.slice(0, maxLength);
+            } else if (ids.length < maxLength) {
+                const padding = new Array(maxLength - ids.length).fill(padId);
+                ids = paddingPosition === "left" ? [...padding, ...ids] : [...ids, ...padding];
+            }
+        }
+
+        return ids;
+    };
+
+    return {
+        type: "bpe",
+        vocabSize: vocab.length,
+        vocab,
+        word2id,
+        merges,
+        encode
+    };
+};
+
 module.exports = {
     tokenize,
     buildVocab,
     buildWord2Id,
-    Encode
+    Encode,
+    trainTokenizer
 }

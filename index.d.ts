@@ -701,9 +701,41 @@ declare module 'neurex' {
         filler?: string;
     }
 
+    /** options for `trainTokenizer()` */
+    export interface TokenizerTrainOptions {
+        /** tokenizer algorithm to train. Only `"bpe"` is currently supported. Defaults to `"bpe"` */
+        type?: "bpe";
+        /** target vocabulary size, including `<PAD>` and `<UNK>`. Defaults to `8000` */
+        vocabSize?: number;
+    }
+
+    /** options for `Tokenizer.encode()` */
+    export interface TokenizerEncodeOptions {
+        /** when provided, token IDs are truncated or padded to exactly this length */
+        maxLength?: number;
+        /** side where `<PAD>` tokens are added when the input is shorter than `maxLength`. Defaults to `"right"` */
+        padding_position?: "left" | "right";
+    }
+
+    /** a tokenizer returned by `trainTokenizer()` */
+    export interface Tokenizer {
+        /** tokenizer algorithm used, currently always `"bpe"` */
+        type: string;
+        /** number of tokens in the vocabulary */
+        vocabSize: number;
+        /** learned vocabulary, indexed by token ID */
+        vocab: string[];
+        /** maps each token string to its token ID */
+        word2id: { [token: string]: number };
+        /** learned BPE merge rules, in rank order */
+        merges: Array<[string, string]>;
+        /** encodes text into token IDs, optionally padded/truncated to `maxLength` */
+        encode(text: string, options?: TokenizerEncodeOptions): number[];
+    }
+
     /**
      * preprocessor functions namespace. Consists of built-in functions used for preprocessing data like `split_dataset`, `OneHotEncoded`, `IntegerLabeling`
-     *  `BinaryLabeling`, `load_images_from_directory`, `load_single_image`, `load_multiple_images`, `tokenize`, `buildVocab`, `buildWord2Id`, and `Encode`
+     *  `BinaryLabeling`, `load_images_from_directory`, `load_single_image`, `load_multiple_images`, `tokenize`, `buildVocab`, `buildWord2Id`, `Encode`, and `trainTokenizer`
      */
     export namespace preprocesors {
         /**
@@ -814,7 +846,21 @@ declare module 'neurex' {
         * @returns {Array<Number>} an array of token IDs to be use for token embeddings in the embedding layer 
         */
         export function Encode(sentence: String, buildWord2Id_output: Object, max_length: Number): Array<Number>;
+
+        /**
+        * @function trainTokenizer trains a tokenizer on a corpus. Currently supports Byte Pair Encoding (BPE).
+        * @param {String | Array<String>} corpus a sentence or an array of sentences
+        * @param {TokenizerTrainOptions} options training options
+        * @returns {Tokenizer} a trained tokenizer with an `encode(text, options)` method
+        * @example
+        * const tokenizer = nrx.preprocessors.trainTokenizer(corpus, { type: "bpe", vocabSize: 8000 });
+        * const ids = tokenizer.encode(text, { maxLength: 10 });
+        */
+        export function trainTokenizer(corpus: string | string[], options?: TokenizerTrainOptions): Tokenizer;
     }
+
+    /** correctly-spelled alias of the `preprocesors` namespace */
+    export const preprocessors: typeof preprocesors;
 
     /**
      * basic math functions namespace. Consists of `element_wise_mul`, `element_wise_sub`, `scaleDiff`, `relu`, `sigmoid`, `tanh`, `softmax`, `linear`, and `jaccard`.
