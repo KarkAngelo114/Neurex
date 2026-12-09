@@ -4,7 +4,7 @@
  */
 
 const nrx = require('../../index.js');
-const { tokenize, buildVocab, buildWord2Id, Encode } = nrx.preprocesors;
+const { tokenize, buildVocab, buildWord2Id, Encode, BPE_text_tokenizer } = nrx.preprocessors;
 
 describe('tokenize()', () => {
     test('lowercases and separates words and punctuation', () => {
@@ -65,5 +65,21 @@ describe('Encode()', () => {
 
     test('truncates sequences longer than max_length', () => {
         expect(Encode('hello world hello', word2id, 2)).toEqual([2, 3]);
+    });
+});
+
+describe('BPE_text_tokenizer()', () => {
+    test('decodes token IDs to strings and ignores padding', () => {
+        const tokenizer = BPE_text_tokenizer('hello world', { vocabSize: 100 });
+        const tokenIds = tokenizer.encode('hello world', { maxLength: 4 });
+
+        expect(tokenizer.decode(tokenIds, tokenizer.word2id)).toBe('hello world');
+    });
+
+    test('reports token IDs that are not in the vocabulary', () => {
+        const tokenizer = BPE_text_tokenizer('hello world', { vocabSize: 100 });
+
+        expect(() => tokenizer.decode([999], tokenizer.word2id))
+            .toThrow('INVALID_TOKEN_ID: 999');
     });
 });

@@ -10,7 +10,7 @@ const { load_images_from_directory, load_single_image, load_multiple_images } = 
 const { element_wise_mul, element_wise_sub, scaleDiff, jaccard, Relu, Sigmoid, Tanh, Softmax, Linear  } = require('./core/bindings/float32Ops');
 const { OpenCL_detectGPU } = require('./gpu/gpu_init');
 const { simpleNeuralNetwork, simpleCNN, vanillaRNN, GPT_Block, VGG16 } = require('./applications/templates');
-const { Encode, buildVocab, buildWord2Id, tokenize, trainTokenizer } = require('./preprocessor/tokenizer');
+const { Encode, buildVocab, buildWord2Id, tokenize, BPE_text_tokenizer,  } = require('./preprocessor/tokenizer');
 const { stepDecay, exponentialDecay, cosineAnnealing, reduceOnPlateau } = require('./schedulers');
 const { SGD, Adam, RMSprop } = require('./optimizers');
 const { lossVisualizer } = require('./applications/visualizer/lossVisualizer');
@@ -23,23 +23,6 @@ const { setComputeBackend, OpenCLFindDedicatedDevice } = require('./gpu/modeSele
 const { LiteVGGNet } = require('./applications/models');
 const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy, MeanSquaredError, BinaryCrossEntropy } = require('./loss_functions/pluggable_loss');
 const { init } = require('./core/bindings/entry');
-
-// Preprocessor public API. Shared by `preprocesors` (legacy spelling) and
-// `preprocessors` so both names work.
-const preprocessors = {
-    OneHotEncoded,
-    IntegerLabeling,
-    BinaryLabeling,
-    split_dataset,
-    load_images_from_directory,
-    load_single_image,
-    load_multiple_images,
-    tokenize,
-    buildWord2Id,
-    buildVocab,
-    Encode,
-    trainTokenizer,
-};
 
 
 
@@ -89,8 +72,20 @@ module.exports= {
         RegressionMetrics,
         ClassificationMetrics,
     },
-    preprocesors: preprocessors,
-    preprocessors,
+    preprocessors: {
+        OneHotEncoded,
+        IntegerLabeling,
+        BinaryLabeling,
+        split_dataset,
+        load_images_from_directory,
+        load_single_image,
+        load_multiple_images,
+        tokenize,
+        buildWord2Id,
+        buildVocab,
+        Encode,
+        BPE_text_tokenizer
+    },
     math: {
         element_wise_mul,
         element_wise_sub,

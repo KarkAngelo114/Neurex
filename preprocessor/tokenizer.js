@@ -1,5 +1,5 @@
 // Marks the last symbol of a word so BPE can learn suffixes (e.g. "ing</w>").
-const BPE_END_OF_WORD = "";
+const BPE_END_OF_WORD = "</w>";
 const BPE_SPECIAL_TOKENS = ["<PAD>", "<UNK>"];
 // NUL keeps pair keys unambiguous (symbols themselves never contain NUL).
 const BPE_PAIR_SEPARATOR = "\u0000";
@@ -121,64 +121,59 @@ const Encode = (sentence, word2id, options) => {
 };
 
 
-
-// "low" -> ["l", "o", "w</w>"]
-const splitWordIntoSymbols = (word) => {
-    const symbols = Array.from(word);
-    if (symbols.length > 0) {
-        symbols[symbols.length - 1] += BPE_END_OF_WORD;
-    }
-    return symbols;
-};
-
-// Counts adjacent symbol pairs across every word, weighted by word frequency.
-const countBpePairs = (wordFrequencies) => {
-    const pairCounts = new Map();
-
-    for (const [symbols, frequency] of wordFrequencies) {
-        for (let i = 0; i < symbols.length - 1; i++) {
-            const pairKey = symbols[i] + BPE_PAIR_SEPARATOR + symbols[i + 1];
-            pairCounts.set(pairKey, (pairCounts.get(pairKey) || 0) + frequency);
-        }
-    }
-
-    return pairCounts;
-};
-
-// Replaces every occurrence of `left` + `right` in `symbols` with the merged
-// symbol. Mutates the array in place (its reference is the Map key).
-const applyBpeMerge = (symbols, left, right) => {
-    let i = 0;
-    while (i < symbols.length - 1) {
-        if (symbols[i] === left && symbols[i + 1] === right) {
-            symbols.splice(i, 2, left + right);
-            // Stay at `i`: the merged symbol may pair with the next one.
-        } else {
-            i++;
-        }
-    }
-};
-
 /**
- * Trains a tokenizer on a corpus.
+ * Byte-Pair Encoding (`BPE`) is a subword tokenization algorithm that builds a vocabulary by repeatedly merging the most frequent adjacent pairs of characters or bytes in a text corpus
  *
  * @param {string|string[]} corpus A sentence or an array of sentences.
  * @param {{ type?: string, vocabSize?: number }} [options]
- * @returns {{ type: string, vocabSize: number, vocab: string[], word2id: Object, merges: Array<[string, string]>, encode: Function }}
+ * @returns {{ type: string, vocabSize: number, vocab: string[], word2id: Object, merges: Array<[string, string]>, encode: Function, decode: Function }}
  */
-const trainTokenizer = (corpus, options = {}) => {
-    const type = (options.type || "bpe").toLowerCase();
+const BPE_text_tokenizer = (corpus, options = {}) => {
     const requestedVocabSize = Number.isInteger(options.vocabSize) ? options.vocabSize : 8000;
 
-    if (type !== "bpe") {
-        throw new Error("UNKNOWN_TOKENIZER_TYPE: only 'bpe' is supported");
-    }
     if (requestedVocabSize < BPE_SPECIAL_TOKENS.length + 1) {
         throw new Error("INVALID_VOCAB_SIZE: vocabSize must be at least 3");
     }
     if (typeof corpus !== "string" && !Array.isArray(corpus)) {
         throw new Error("INVALID_CORPUS: expected a string or an array of strings");
     }
+
+    // "low" -> ["l", "o", "w</w>"]
+    const splitWordIntoSymbols = (word) => {
+        const symbols = Array.from(word);
+        if (symbols.length > 0) {
+            symbols[symbols.length - 1] += BPE_END_OF_WORD;
+        }
+        return symbols;
+    };
+
+    // Counts adjacent symbol pairs across every word, weighted by word frequency.
+    const countBpePairs = (wordFrequencies) => {
+        const pairCounts = new Map();
+
+        for (const [symbols, frequency] of wordFrequencies) {
+            for (let i = 0; i < symbols.length - 1; i++) {
+                const pairKey = symbols[i] + BPE_PAIR_SEPARATOR + symbols[i + 1];
+                pairCounts.set(pairKey, (pairCounts.get(pairKey) || 0) + frequency);
+            }
+        }
+
+        return pairCounts;
+    };
+
+    // Replaces every occurrence of `left` + `right` in `symbols` with the merged
+    // symbol. Mutates the array in place (its reference is the Map key).
+    const applyBpeMerge = (symbols, left, right) => {
+        let i = 0;
+        while (i < symbols.length - 1) {
+            if (symbols[i] === left && symbols[i + 1] === right) {
+                symbols.splice(i, 2, left + right);
+                // Stay at `i`: the merged symbol may pair with the next one.
+            } else {
+                i++;
+            }
+        }
+    };
 
     // Tokenize the corpus with the existing word tokenizer and count words.
     const sentences = Array.isArray(corpus) ? corpus : [corpus];
@@ -207,6 +202,12 @@ const trainTokenizer = (corpus, options = {}) => {
             vocabulary.add(symbol);
         }
     }
+
+    // clean token string for decoding. Removes any token attached to a word token when training BPE vocabulary
+    const clean = (string) => string.replace(/<\/w>$/, "");
+
+    // final clean ensuring punctuation is properly set (e.g: The decoded text is "How are you ?". It should be: "How are you?")
+    const setPunctuations = (string) => string.trim().replace(/\s+/g, " ").replace(/\s+((?![\p{Ps}\p{Pi}])\p{P})/gu, "$1");;
 
     const merges = [];
 
@@ -279,13 +280,33 @@ const trainTokenizer = (corpus, options = {}) => {
         return ids;
     };
 
+    const decode = (array_tokens, word2id) => {
+        let decoded_text = "";
+        const id_to_token = Object.fromEntries(
+            Object.entries(word2id).map(([token, token_id]) => [token_id, token])
+        );
+
+        for (const token_id of array_tokens) {
+            const token_string = id_to_token[token_id];
+            if (token_string === undefined) {
+                throw new Error(`INVALID_TOKEN_ID: ${token_id}`);
+            }
+            if (token_string !== "<PAD>") {
+                decoded_text += ` ${clean(token_string)}`;
+            }
+        }
+
+
+        return setPunctuations(decoded_text);
+    }
+
     return {
-        type: "bpe",
         vocabSize: vocab.length,
         vocab,
         word2id,
         merges,
-        encode
+        encode,
+        decode
     };
 };
 
@@ -294,5 +315,5 @@ module.exports = {
     buildVocab,
     buildWord2Id,
     Encode,
-    trainTokenizer
+    BPE_text_tokenizer
 }

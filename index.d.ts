@@ -731,13 +731,15 @@ declare module 'neurex' {
         merges: Array<[string, string]>;
         /** encodes text into token IDs, optionally padded/truncated to `maxLength` */
         encode(text: string, options?: TokenizerEncodeOptions): number[];
+        /** decodes token IDs to text, ignoring `<PAD>` tokens */
+        decode(token_array: number[], word2id: { [token: string]: number }): string;
     }
 
     /**
      * preprocessor functions namespace. Consists of built-in functions used for preprocessing data like `split_dataset`, `OneHotEncoded`, `IntegerLabeling`
      *  `BinaryLabeling`, `load_images_from_directory`, `load_single_image`, `load_multiple_images`, `tokenize`, `buildVocab`, `buildWord2Id`, `Encode`, and `trainTokenizer`
      */
-    export namespace preprocesors {
+    export namespace preprocessors {
         /**
         * Splits a dataset into training and testing sets.
         * @async
@@ -856,11 +858,8 @@ declare module 'neurex' {
         * const tokenizer = nrx.preprocessors.trainTokenizer(corpus, { type: "bpe", vocabSize: 8000 });
         * const ids = tokenizer.encode(text, { maxLength: 10 });
         */
-        export function trainTokenizer(corpus: string | string[], options?: TokenizerTrainOptions): Tokenizer;
+        export function BPE_text_tokenizer(corpus: string | string[], options?: TokenizerTrainOptions): Tokenizer;
     }
-
-    /** correctly-spelled alias of the `preprocesors` namespace */
-    export const preprocessors: typeof preprocesors;
 
     /**
      * basic math functions namespace. Consists of `element_wise_mul`, `element_wise_sub`, `scaleDiff`, `relu`, `sigmoid`, `tanh`, `softmax`, `linear`, and `jaccard`.
