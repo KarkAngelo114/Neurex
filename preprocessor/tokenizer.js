@@ -1,13 +1,10 @@
 const tokenize = (sentence, options) => {
-    const minLength = options?.minLen || 10;
-    const filler = options?.filler || "<NONE>";
-    const level = options?.tokenization_level || "word-level";
-
     const tokenize = sentence.toLowerCase().match(/<\/?[\p{L}][\p{L}\p{N}-]*>|[\p{L}]+(?:'[\p{L}]+)*|\p{N}+|[^\p{L}\p{N}\s]/gu) || [];
     
     // if user wants to automatically pad the tokenized words
     if (options) {
-        
+        const minLength = options?.minLen || 10;
+        const filler = options?.filler || "<NONE>";
 
         if (tokenize.length < minLength) {
             const neededPad = Math.abs(tokenize.length - minLength);
@@ -20,6 +17,29 @@ const tokenize = (sentence, options) => {
     return tokenize;
 };
 
+function splitBySyllables(sentence) {
+    // Regex to approximate English syllables
+    const syllableRegex = /[^aeiouy]*[aeiouy]+(?:[^aeiouy]*$|[^aeiouy](?=[^aeiouy]))?/gi;
+
+    return sentence.toLowerCase().trim().split(/\s+/).flatMap(token => {
+        // 1. Separate leading punctuation, core word, and trailing punctuation
+        const match = token.match(/^([^\w]*)(.*?)([^\w]*)$/);
+        if (!match) return [token];
+
+        const [, leadingPunct, word, trailingPunct] = match;
+        if (!word) return [token]; // Token was only punctuation (e.g., "—")
+
+        // 2. Break the clean word into syllables
+        const syllables = word.match(syllableRegex) || [word];
+
+        // 3. Reattach punctuation to the first and last syllables
+        syllables[0] = leadingPunct + syllables[0];
+        syllables[syllables.length - 1] += trailingPunct;
+
+        return syllables;
+    });
+}
+
 const buildVocab = (sentences, tokenization_level = "word-level") => {
 
     if (tokenization_level.toLowerCase() === "word-level") {
@@ -30,7 +50,15 @@ const buildVocab = (sentences, tokenization_level = "word-level") => {
         return [...new Set(data.flatMap(tokenize))];
     }
     else if (tokenization_level.toLowerCase() === "sub-word-level") {
-        // TODO:
+        const data = Array.isArray(sentences)
+            ? sentences
+            : [sentences];
+
+        return [...new Set(data.flatMap(splitBySyllables))];
+    }
+    else {
+        console.error("[ERROR] Unknown tokenization strategy: ",tokenization_level);
+        throw new Error("UNKOWN_TOKENIZATION_STRATEGY");
     }
     
 };
@@ -47,8 +75,20 @@ const buildWord2Id = (vocab) => {
 const Encode = (sentence, word2id, options) => {
     const max_length = options?.max_length || 10;
     const padding_position = options?.padding_position || "right"; // default is right
+    const tokenization_level = options?.tokenization_level || "word-level"
 
-    let token_array = tokenize(sentence).map(word => word2id[word] ?? word2id["<UNK>"]);
+    let token_array;
+
+    if (tokenization_level.toLowerCase() === "word-level") {
+        token_array = tokenize(sentence).map(word => word2id[word] ?? word2id["<UNK>"]);
+    }
+    else if (tokenization_level.toLowerCase() === "sub-word-level") {
+        token_array = splitBySyllables(sentence).map(word => word2id[word] ?? word2id["<UNK>"]);
+    }
+    else {
+        console.error("[ERROR] Unknown tokenization strategy: ",tokenization_level);
+        throw new Error("UNKOWN_TOKENIZATION_STRATEGY");
+    }
 
     // sentences has different lengths, so we either pad (append 0s) or truncate the encoded input sentence
     

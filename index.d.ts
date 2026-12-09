@@ -797,7 +797,7 @@ declare module 'neurex' {
         * @param sentences an array of sentences or large corpus
         * @returns {Array<String>} an array of tokenized words
         */
-        export function buildVocab(sentences: Array<String>): Array<String>;
+        export function buildVocab(sentences: Array<String>, tokenization_level: "word-level" | "sub-word-level"): Array<String>;
 
         /**
         * @function buildWord2Id - this function assign unique token IDs to tokenized words. These token IDs will be use to `Encode` input tokenized words.
