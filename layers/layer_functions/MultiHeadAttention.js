@@ -90,7 +90,7 @@ const applyDerivativeAndComputeGradients = (data) => {
     const modelID = data.modelID;
     const incoming_delta = data.delta;
     const layerID = layerData.layerID;
-    const activatedOutput = data.input;
+    const layerInput = layerData.cache.X;
     
 
     const {cache, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking, weights} = layerData;
@@ -100,7 +100,7 @@ const applyDerivativeAndComputeGradients = (data) => {
     const weight_grads = layerData.weightGrads || createTensorBuffer(weightShape, {prefilledWith:"zeroes"}).data;
     const bias_grads = layerData.biasGrads || createTensorBuffer([embedDim * 4], {prefilledWith:"zeroes"}).data; 
 
-    const {delta, weightGrads, biasGrads} = CoreMultiHeadAttentionBackward(incoming_delta, weights, Q, K, V, S_perHead, mhaOutput, activatedOutput, weight_grads, bias_grads, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking, modelID, layerID);
+    const {delta, weightGrads, biasGrads} = CoreMultiHeadAttentionBackward(incoming_delta, weights, Q, K, V, S_perHead, mhaOutput, layerInput, weight_grads, bias_grads, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking, modelID, layerID);
     
     layerData.weightGrads = weightGrads;
     layerData.biasGrads = biasGrads;

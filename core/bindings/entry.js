@@ -309,7 +309,7 @@ const categorical_cross_entropy = (p, a, epsilon = 1e-15) => float32_Modules.cat
  * @param {Number} epsilon 
  * @returns 
  */
-const sparse_categorical_cross_entropy = (p, a, epsilon = 1e-15, ignoreIndex) => float32_Modules.sparse_categorical_cross_entropy(
+const sparse_categorical_cross_entropy = (p, a, epsilon = 1e-15, ignoreIndex) => functions.sparse_categorical_cross_entropy(
     new Float32Array(p), 
     new Int32Array(a), 
     epsilon, 

@@ -1559,6 +1559,7 @@ const CoreMultiHeadAttention = (input, weights, biases, embedDim, seqLen, numHea
 }
 
 const accumulate_MHA_WeightsAndBiasGrads = (dQ, dK, dV, dMhaOutput, mhaOutput, activation_outputs, weightGrads, biasGrads, embedDim, seqLen) => {
+    
     const {Q_weightGrads, K_weightGrads, V_weightGrads, O_weightGrads, Q_biasGrads, K_biasGrads, V_biasGrads, O_biasGrads} = unpackQKVO(null, null, weightGrads, biasGrads, embedDim, true);
     let QwG, KwG, VwG, OwG, QbG, KbG, VbG, ObG;
 
