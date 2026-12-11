@@ -7,13 +7,14 @@
 - Added `multiHeadAttention` layer. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
 - Added `layerNorm` layer. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
 - Added `sinusoidalEncoding`. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
-- Added the residual connectors (`residualStart` and `residualEnd`). See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
+- Added the residual connectors (`residualStart` and `residualEnd`). See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info. 
+- Added `positionalDense`. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
 - Added learning rate schedulers.
 - Added auto-switching feature via `configure()` method for optimizer switching amidst model training. See [here](https://neurex-documentation.vercel.app/javascript-nodejs#configure)
 - You can now add you own optimizers and learning rate scheduler. See the latest documentation about [optimizers](https://neurex-documentation.vercel.app/javascript-nodejs#optimizers), and [lr_schedulers](https://neurex-documentation.vercel.app/javascript-nodejs#schedulers), and how to plug in your own.
 - Added plugins for visualizer tools. Built-in visualizers are `lossVisualizer()`, `lossLandscapeVisualizer()`, and `modelVisualizer()`
 - Exposed core training primitives methods that makes up the existing high-level API `train()` method: `setParams()`, `feedforward()`, `calculateLoss()`, `backpropagation()`, and `updateParams()`. With these exposed methods. Writing custom training loops is now possible for advance users. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info.
-- Now can export trained `nrx` models to ONNX (`.onnx`) via `export_to_ONNX()` method. (_Note: Not all layer types might get supported._)
+- Now can export trained `nrx` models to ONNX (`.onnx`) using the `exportToOnnx()` module. (_Note: Not all layer types might get supported._)
 - manual setting of compute backend via `backend.setComputeBackend()` instead of configuring via model
 - optimized native bindings.
 
@@ -28,18 +29,21 @@
 - functions exported are now grouped based on their purpose under specific namespaces. See [index.d.ts](https://github.com/KarkAngelo114/Neurex/blob/main/index.d.ts) for more info. The table below shows a summary of namespaces
 
 
-| <p style = "text-align: center">Namespace</p> | <p style = "text-align: center">Contains</p> |
+| <p style = "text-align: center; color: orange ">Namespace</p> | <p style = "text-align: center">Contains</p> |
 | :--- | :--- |
-| `templates` | `simpleNeuralNetwork`, `simpleCNN`, `vanillaRNN` and the `GPT_Block` architecture |
-|`gradientNormalizers`|`clipGradient`|
-|`optimizers`|`Adam`, `SGD`, and `RMSprop` |
-|`schedulers`|`stepDecay`, `exponentialDecay`, `cosineAnnealing`, and `reduceOnPlateau`|
-|`metrics`|`RegressionMetrics` and  `ClassificationMetrics`|
-|`preprocesors`|`OneHotEncoded`, `IntegerLabeling`, `BinaryLabeling`, `split_dataset`, `load_images_from_directory`, `load_single_image`, `load_multiple_images`, `tokenize`, `buildWord2Id`, `buildVocab`, and  `Encode`|
-|`math`|`element_wise_mul`, `element_wise_sub`, `scaleDiff`, `relu`, `sigmoid`, `tanh`, `softmax`, `jaccard`, and `linear`|
-|`utils`|`OpenCL_detectGPU`|
-|`backend`|`setComputeBackend`|
-|`tensors`|`createTensorBuffer`|
+| `templates` | Ready to use architectures to be drop in the `sequentialBuild()` |
+|`gradientNormalizers`| gradient normalizer module/s. |
+|`optimizers`| optimizers module |
+|`schedulers`| schedulers module |
+|`metrics`| metrics module use for model evaluation |
+|`preprocesors`| utility functions for preparing data and data loading tools |
+|`math`| basic math modules |
+|`utils`| other utility function |
+|`backend`| global compute backend setter using `setComputeBackend()` |
+|`tensors`| Tensor creation and manipulation module |
+|`devices`| For finding dedicated GPU devices. |
+|`losses`| loss function modules |
+|`beta`| Mostly APIs that are subject to change/s but made available for public use.|
 
 
 ### Breaking Changes

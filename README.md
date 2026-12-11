@@ -59,89 +59,25 @@ const { Neurex, Layers } = require('neurex');
 ```
 
 
-### Built-in layers:
-The `Layers` class acts as a factory for generating neural network layer configurations. Here are some layers that are avaulable to use:
+### Built-in layers
+The `Layers` class acts as a factory for generating neural network layer configurations. The available layers are:
 
-connectedLayer(`layer_size: number, activation: string, useBias: boolean`)
-- Allows you to build a layer with number of neurons and the activation function to use in a layer. Stacking more layers will build connected layers or multilayer perceptron
-
-```JavaScript
-layer.connectedLayer(5, 'tanh');
-```
-
-convolutionalLayer(`filters: number, strides: number, kernel_size: number[], activation_function: string, padding: string, useBias: boolean`)
--  Allows you to add convolutional layers in your model architecture in sequential building.
-```JavaScript
-layer.convolutionalLayer(12, 1, [3, 3], 'relu', 'same'); // or use 'valid'
-```
-
-embeddingLayer(`vocabSize: number, embeddingDim: number, maxSequenceLength: number`)
-- Creates an embedding layer for token encoding.
-```JavaScript
-layer.embeddingLayer(5000, 50, 10)
-```
-
-maxPooling(`poolSize: number[], strides: number, padding: string`)
-- is use for downsampling operation that reduces the spatial dimensions of an input tensor by taking the maximum value over a defined sliding window
-
-```JavaScript
-layer.maxPooling([2, 2], 2, 'same'); // or use 'valid'
-```
-
-recurrentCell(`units: Number, activation_function: string, return_sequence: boolean, useBias: boolean`)
-- is the fundamental building block of a Recurrent Neural Network (RNN) designed to process sequential data. It maintains an internal `memory` by taking its output from the previous time step and feeding it back into itself alongside the new input.
-
-```JavaScript
-layer.recurrentCell(18, 'tanh', true); // or false if the next layer in the stack is not recurrent
-```
-
-reshape(`targetSize: number[]`);
-- changes the dimensions (shape) of the data passing through it without changing the data values. This acts as the `connector` to bridge data from different layers (e.g: from connected layer to convolutional layer). 
-```JavaScript
-layer.reshape([28, 28, 1]);
-```
-
-transConvLayer(`filters: number, strides: number, kernel_size: number[], activation_function: string,  padding: string, useBias: boolean`)
-- `transConv` (or transpose convolution) is a specialized convolutional layer that upsamples incoming tensor map, which does the opposite of the normal convolution
-```JavaScript
-layer.transConvLayer(3, 2, [3, 3], 'linear', 'same', false),
-```
-
-simpleAttention(`useCasualMasking: boolean, useBias: boolean`)
-- `simpleAttention` is the implementation of an attention layer in its simpliest and basic form. This is just a single head scaled-dot product attention
-```JavaScript
-layer.simpleAttention(true, true)
-```
-
-multiHeadAttention(`numHeads: number, useCasualMasking: boolean, useBias: boolean`)
-- `multiHeadAttention` is the advance and improved variant of the existing `simpleAttention`. It splits Query, Key, and Value projections into multiple independent attention heads.
-```JavaScript
-layer.multiHeadAttention(8, true, true)
-```
-
-layerNorm(`epsilon: number`)
-- normalizes the activations of the previous layer for each individual sample independently.
-```JavaScript
-layer.layerNorm(1e-5) // default value is `1e-5`
-```
-
-sinusoidalEncoding()
-- Your classic sinusoidal positional encoding
-```JavaScript
-layer.sinusoidalEncoding()
-```
-
-residualStart()
-- The `residualStart` allows you to start the residual connection. It will cache the input to be use by the `residualEnd`
-```JavaScript
-layer.residualStart()
-```
-
-residualEnd()
-- The `residualEnd` marks the end of the residual connection. It will add the cached input set by the `residualStart` with the output projected by earlier layers.
-```JavaScript
-layer.residualEnd()
-```
+| Layer | Signature | Description | Example |
+| :--- | :--- | :--- | :--- |
+| `connectedLayer` | `connectedLayer(layerSize?: number, activation?: string, useBias?: boolean)` | Creates a fully connected layer. Stacking connected layers builds a multilayer perceptron. | `layer.connectedLayer(5, 'tanh')` |
+| `convolutionalLayer` | `convolutionalLayer(filters?: number, strides?: number, kernelSize?: number[], activation?: string, padding?: string, useBias?: boolean)` | Adds a convolutional layer to a sequential model architecture. | `layer.convolutionalLayer(12, 1, [3, 3], 'relu', 'same')` |
+| `embeddingLayer` | `embeddingLayer(vocabSize: number, embeddingDim: number, maxSequenceLength: number)` | Converts token indices into dense vector representations. | `layer.embeddingLayer(5000, 50, 10)` |
+| `maxPooling` | `maxPooling(poolSize?: number[], strides?: number, padding?: string)` | Downsamples an input tensor by selecting the maximum value within each sliding window. | `layer.maxPooling([2, 2], 2, 'same')` |
+| `recurrentCell` | `recurrentCell(units: number, activation?: string, returnSequence?: boolean, useBias?: boolean)` | Processes sequential data while carrying information between time steps. Set `returnSequence` to `false` when the next layer is not recurrent. | `layer.recurrentCell(18, 'tanh', true)` |
+| `reshape` | `reshape(targetShape?: number[])` | Changes the shape of data without changing its values. Useful for connecting incompatible layer shapes. | `layer.reshape([28, 28, 1])` |
+| `transConvLayer` | `transConvLayer(filters?: number, strides?: number, kernelSize?: number[], activation?: string, padding?: string, useBias?: boolean)` | Upsamples an input feature map using transpose convolution. | `layer.transConvLayer(3, 2, [3, 3], 'linear', 'same', false)` |
+| `simpleAttention` | `simpleAttention(useCausalMasking?: boolean, useBias?: boolean)` | Applies a basic single-head scaled dot-product attention mechanism. | `layer.simpleAttention(true, true)` |
+| `multiHeadAttention` | `multiHeadAttention(numHeads?: number, useCausalMasking?: boolean, useBias?: boolean)` | Applies scaled dot-product attention through multiple independent attention heads. | `layer.multiHeadAttention(8, true, true)` |
+| `layerNorm` | `layerNorm(epsilon?: number)` | Normalizes activations independently for each sample. | `layer.layerNorm(1e-5)` |
+| `sinusoidalEncoding` | `sinusoidalEncoding()` | Adds sinusoidal positional encoding to sequence data. | `layer.sinusoidalEncoding()` |
+| `residualStart` | `residualStart()` | Starts a residual connection by caching the layer input. | `layer.residualStart()` |
+| `residualEnd` | `residualEnd()` | Ends a residual connection by adding its cached input to the projected output. | `layer.residualEnd()` |
+| `positionalDense` | `positionalDense(units?: number, activation?: string, useBias?: boolean)` | Applies the same dense transformation independently to the feature vector at every time step. | `layer.positionalDense(32, 'relu')` |
 
 For more info about layers, check the official [documentation](https://neurex-documentation.vercel.app/javascript-nodejs#layers).
 
@@ -381,10 +317,19 @@ const { Neurex, Layers } = require('neurex');
 })();
 ```
 
-You can now also export trained `nrx` models to ONNX to use it on any environment that supports ONNX runtime. This can be done easily using the `export_to_ONNX()` method in `Neurex`.
+You can now also export trained `nrx` models to ONNX to use it on any environment that supports ONNX runtime. This can be done easily using the `exportToOnnx()` module.
 
 ```JavaScript
-nrx.export_to_ONNX("model"); // this will be saved as model.onnx
+
+import * as nrx from 'neurex';
+
+(async () => {
+    const model = new nrx.Neurex();
+
+    // .....
+
+    await nrx.beta.exportToOnnx(model.get_model_config(), "MyModel");
+})();
 ```
 
 _Note: this is yet an experimental proof-of-concept showing that it is possible to export to ONNX. This **SHOULD NOT** be a replacement for the native neurex (`.nrx`) model as there are no method or functions yet to map back trained models from ONNX to Neurex model internal semantics._

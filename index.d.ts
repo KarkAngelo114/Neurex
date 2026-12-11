@@ -705,10 +705,7 @@ declare module 'neurex' {
         filler?: string;
     }
 
-    /** options for `trainTokenizer()` */
     export interface TokenizerTrainOptions {
-        /** tokenizer algorithm to train. Only `"bpe"` is currently supported. Defaults to `"bpe"` */
-        type?: "bpe";
         /** target vocabulary size, including `<PAD>` and `<UNK>`. Defaults to `8000` */
         vocabSize?: number;
     }
@@ -721,7 +718,7 @@ declare module 'neurex' {
         padding_position?: "left" | "right";
     }
 
-    /** a tokenizer returned by `trainTokenizer()` */
+    /** a tokenizer returned by `BPE_text_tokenizer()` */
     export interface Tokenizer {
         /** tokenizer algorithm used, currently always `"bpe"` */
         type: string;
@@ -854,14 +851,11 @@ declare module 'neurex' {
         export function Encode(sentence: String, buildWord2Id_output: Object, max_length: Number): Array<Number>;
 
         /**
-        * @function trainTokenizer trains a tokenizer on a corpus. Currently supports Byte Pair Encoding (BPE).
-        * @param {String | Array<String>} corpus a sentence or an array of sentences
-        * @param {TokenizerTrainOptions} options training options
-        * @returns {Tokenizer} a trained tokenizer with an `encode(text, options)` method
-        * @example
-        * const tokenizer = nrx.preprocessors.trainTokenizer(corpus, { type: "bpe", vocabSize: 8000 });
-        * const ids = tokenizer.encode(text, { maxLength: 10 });
-        */
+         * @function BPE_text_tokenizer is a subword tokenization method that builds a vocabulary by repeatedly merging the most frequent adjacent pairs of characters or bytes in a training corpus.
+         * @param {String | Array<String>} corpus a sentence or an array of sentences
+         * @param {TokenizerTrainOptions} options training options
+         * @returns {Tokenizer} a trained tokenizer with an `encode(text, options)` method
+         */
         export function BPE_text_tokenizer(corpus: string | string[], options?: TokenizerTrainOptions): Tokenizer;
     }
 
