@@ -19,7 +19,6 @@ const color = require('../color-code');
 const { calculateTensorShape, getTotalMB, formatDuration,  calculateTransposedTensorShape } = require('../utils');
 const { init, shutdown } = require('./bindings');
 const { setGlobalParams } = require('../gpu/globals');
-const exportToOnnx = require('./exporters/onnx');
 const version = require('../package.json').version;
 const errFlags = require('../err_flags');
 const { parseModel } = require('./parser');
@@ -298,20 +297,6 @@ class Neurex {
             fileName
         );
         
-    }
-
-    /**
-     * @method export_to_ONNX allows you to export models to ONNX
-     * @param {String} fileName model filename 
-     */
-    async export_to_ONNX(fileName) {
-
-        if (!fileName) {
-            fileName = `Model_${new Date().toISOString().replace(/[:.]/g, '-')}`;
-        }
-
-        await exportToOnnx(fileName, this.layers, this.modelID);
-
     }
 
     /**

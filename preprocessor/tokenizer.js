@@ -207,7 +207,7 @@ const BPE_text_tokenizer = (corpus, options = {}) => {
     const clean = (string) => string.replace(/<\/w>$/, "");
 
     // final clean ensuring punctuation is properly set (e.g: The decoded text is "How are you ?". It should be: "How are you?")
-    const setPunctuations = (string) => string.trim().replace(/\s+/g, " ").replace(/\s+((?![\p{Ps}\p{Pi}])\p{P})/gu, "$1");;
+    const setPunctuations = (string) => string.trim().replace(/\s+/g, " ").replace(/\s+((?![\p{Ps}\p{Pi}])\p{P})/gu, "$1");
 
     const merges = [];
 

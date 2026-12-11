@@ -370,13 +370,6 @@ declare module 'neurex' {
         *   
         */
         saveModel(modelName: string, miscellaneous: object): void;
-        
-        /**
-        * The `export_to_ONNX` allows you to export neurex trained models to ONNX compatible format
-        * @async
-        * @param {String} filename model filename 
-        */
-        export_to_ONNX(filename: string): void;
 
         /**
         * The `loadSavedModel` method allows you to load the trained model. The model is typically in .nrx file format which contains the learned parameters of your trained model
@@ -1242,5 +1235,18 @@ declare module 'neurex' {
          * @function
          */
         export function MeanSquaredError(): loss_func_returned_obj;
+    }
+
+    /** 
+     * contains beta APIs available for use on release. APIs under this namespace are subject to changes and might be 
+     * move to their appropriate namespaces once an API is stabilized. 
+     */
+    export namespace beta {
+        /**
+        * `exportToOnnx` allows you to export or convert neurex models to ONNX.  
+        * @param {Object} model_config - the neurex model
+        * @param {String} filename output filename (without extension - .onnx is appended). If filename is not provided, output filename will be `Model_<date-and-time>`
+        */
+        export async function exportToOnnx(model_config: object, filename?: string);
     }
 }

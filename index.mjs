@@ -21,4 +21,5 @@ export const {
     backend, // backend namespace
     devices, // devices namespace
     losses, // losses namespace
+    beta, // public APIs available for use. If the APIs under this namespace has been stabilized, they will get moved to the appropriate namespace
 } = pkg;

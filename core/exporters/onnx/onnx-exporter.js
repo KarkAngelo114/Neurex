@@ -29,10 +29,14 @@ const LAYER_TRANSLATORS = {
 const toRawData = (arr) => new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength);
 
 /**
- * @param {String} filename output filename (without extension - .onnx is appended)
- * @param {Array<Object>} layers  Neurex's this.layers - must all be "Connected Layer"
+ * `exportToOnnx` allows you to export or convert neurex models to ONNX.  
+ * @param {Object} model_config - the neurex model
+ * @param {String} filename output filename (without extension - .onnx is appended). If filename is not provided, output filename will be Model_<date-and-time>
  */
-const exportToOnnx = async (filename, layers, modelID) => {
+const exportToOnnx = async (model_config, filename = `Model_${new Date().toISOString().replace(/[:.]/g, '-')}`) => {
+    const layers = model_config.model;
+    const modelID = model_config.modelID;
+
     if (!layers || layers.length === 0) {
         throw new Error('exportToOnnx: no layers to export');
     }
