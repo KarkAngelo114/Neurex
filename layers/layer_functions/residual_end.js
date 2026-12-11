@@ -1,6 +1,7 @@
 
 const { element_wise_add } = require("../../core/bindings/entry");
-const { setResidual, getResidual } = require("./residual")
+const { setResidual, getResidual } = require("./residual");
+const errFlags = require('../../err_flags');
 
 // residual layers has no params. So, return with defaults and empty arrays. Shapes also must be preserved to pass it to the next layer
 const initParams = (size, shape, layer_data) => {
@@ -27,6 +28,11 @@ const feedforward = (data) => {
     const layerID = layerData.layerID;
 
     const cached = getResidual(modelID); // this must be the cached input by the `residualStart`
+
+    if (input.length != cached.length) {
+        console.error(`[ERROR] Residual end expects vector size of ${cached.length}. Received ${input.length} instead.`);
+        throw new Error(errFlags.UNEQUAL_SIZE);
+    }
 
     const output = element_wise_add(cached, input, modelID, layerID);
 

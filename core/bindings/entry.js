@@ -1000,6 +1000,55 @@ const CoreMultiHeadAttentionBackward = (delta, weights, Q, K, V, S, mhaOutput, a
 );
 
 /**
+ * 
+ * @param {Float32Array} input 
+ * @param {Float32Array} weights 
+ * @param {Float32Array} biases 
+ * @param {Array<Number>} weightShape 
+ * @param {Number} seqLen 
+ * @param {String} activationString 
+ * @param {String} modelID 
+ * @param {String} layerID 
+ * @returns {{activatedOutput: Float32Array, z_values: Float32Array}}
+ */
+const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationString, modelID, layerID) => float32_Modules.positionalDenseForward(
+    input, 
+    weights,
+    biases,
+    weightShape,
+    seqLen,
+    activationString.toLowerCase(),
+    modelID,
+    layerID
+);
+
+const positionalDenseBackward = (
+    layerInput,
+    layerOutput,
+    zValues,
+    delta,
+    weights,
+    weightGrads,
+    biasGrads,
+    weightShape,
+    seqLen,
+    activationString,
+    deltaAlreadyIncludesActivationDerivative = false
+) => float32_Modules.positionalDenseBackward(
+    layerInput,
+    layerOutput,
+    zValues,
+    delta,
+    weights,
+    weightGrads,
+    biasGrads,
+    weightShape,
+    seqLen,
+    activationString.toLowerCase(),
+    deltaAlreadyIncludesActivationDerivative
+);
+
+/**
  * @param {Float32Array} delta 
  * @param {String} modelID  
  * @param {String} layerID 
@@ -1075,6 +1124,9 @@ module.exports = {
 
     computeLayerNorm,
     computeLayerNormBackward,
+
+    positionalDenseForward,
+    positionalDenseBackward,
 
     cacheOutputLayerDelta,
 

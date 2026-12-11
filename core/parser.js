@@ -132,6 +132,14 @@ const parseModel= (model_layers, weights, biases, freezeWeights) => {
             newLayer.maxSequenceLength = layerData.maxSequenceLength;
             newLayer.layerID = UUID.randomUUID();
         }
+        else if (layerData.layer_name === "Positional Dense") {
+            newLayer = layerBuilder.positionalDense(layerData.units, layerData.activation_function_name, layerData.useBias);
+            newLayer.weightShape = layerData.weightShape;
+            newLayer.inputShape = layerData.inputShape;
+            newLayer.outputShape = layerData.outputShape;
+            newLayer.seqLen = layerData.maxSequenceLength;
+            newLayer.layerID = UUID.randomUUID();
+        }
         else {
             console.error(`${color.red}[ERROR]${color.reset} Unknown layer type '${layerData.layer_name}' found in model. It might you've loaded a model that is not compatible to this version of Neurex yet nor has the corresponding layer type to map back. To confirm, you can check layer definitions in ${color.gray}https://neurex-documentation.vercel.app/javascript-nodejs#layers${color.reset} or update to the newest version of Neurex.`);
             throw new Error(errFlags.PARSE_ERROR);

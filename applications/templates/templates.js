@@ -116,8 +116,8 @@ exports.GPT_Block = (embedDim, seqLen, numHeads, autoReshape = true) => {
         layer.layerNorm(),
 
         layer.residualStart(),
-        layer.connectedLayer(embedDim*seqLen*4, 'relu', false),
-        layer.connectedLayer(embedDim*seqLen, 'linear', false),
+        layer.positionalDense(embedDim * 4, 'relu', false),
+        layer.positionalDense(embedDim, 'linear', false),
         layer.residualEnd(),
         layer.layerNorm(),
     ];

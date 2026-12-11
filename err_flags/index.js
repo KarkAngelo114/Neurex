@@ -24,6 +24,7 @@ const ERR_TENSOR_SHAPE_INCOMPATIBLE = "ERR_TENSOR_SHAPE_INCOMPATIBLE"; // error 
 const PARSE_ERROR = "ERR_MODEL_PARSING"; // error flag to use when model parsing has an error
 const NO_LOSS_ERR = "ERR_NO_LOSS_FUNCTION"; // error flag to use if no loss function is used
 const ONE_HOT_ENCODING_ERR = "ONE_HOT_ENCODING_ERR"; // error flag to use if the encoding label is not one-hot-encoded
+const ERR_OUT_OF_BOUNDS = "ERR_OUT_OF_BOUNDS_MEMORY_ACCESS"; // error flag for out of bounds memory look up or accessing an out of bounds data in the allocated memory.
 
 module.exports = {
     NAN_ERR,
@@ -50,6 +51,7 @@ module.exports = {
     ERR_TENSOR_SHAPE_INCOMPATIBLE,
     NO_LOSS_ERR,
     ONE_HOT_ENCODING_ERR,
+    ERR_OUT_OF_BOUNDS,
 }
 
 

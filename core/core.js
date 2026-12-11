@@ -1108,7 +1108,7 @@ class Neurex {
                 deltaAlreadyIncludesActivationDerivative: true
             });
             
-            if (outputLayer.layer_name === "Recurrent Cell") {
+            if (outputLayer.layer_name === "Recurrent Cell" || outputLayer.layer_name === "Positional Dense") {
                 current_delta = delta;
             }
         }

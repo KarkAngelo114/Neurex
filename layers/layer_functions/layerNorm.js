@@ -31,6 +31,7 @@ const feedforward = (data) => {
 
     const eps = layerData.eps || 1e-5;
     const D = input.length;
+    
 
     const outputs = computeLayerNorm(input, weights, biases, D, eps, modelID, layerID);
 

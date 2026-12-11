@@ -28,6 +28,7 @@ const initParams = (size, shape, layer_data) => {
         paramShape: weightShape,
     }
 }
+
 const feedforward = (data) => {
     const input = data.input;
     const layerData = data.layerData; // data.LayerData holds the metadata object of a layer during init params and build time

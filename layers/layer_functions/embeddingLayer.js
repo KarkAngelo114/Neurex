@@ -59,10 +59,17 @@ const initParams = (size, shape, layer_data) => {
 const feedforward = (data) => {
     const layerData = data.layerData;
     const embeddingDim = layerData.embeddingDim;
-    const input = data.input;
+    const input = new Int32Array(data.input);
     const modelID = data.modelID;
     const layerID = layerData.layerID;
     const weights = layerData.weights;
+
+
+    // the input vector are the tokens
+    if (Math.max(...input) > layerData.vocabSize) {
+        console.log(`[ERROR] Out-of-bound memory access for index ${Math.max(...input)}`);
+        throw new Error(errFlags.ERR_OUT_OF_BOUNDS);
+    }
 
     const output = getEmbeddings(input, weights, embeddingDim, modelID, layerID);
 

@@ -1774,6 +1774,136 @@ const SinusoidalPositionalEncoding = (input, embeddingDim, sequenceLength) => {
     return output;
 }
 
+
+const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationFunc) => {
+    // map activation function string to the activation functions above
+    const activationFunction = {
+        "relu": Relu,
+        "sigmoid":Sigmoid,
+        "tanh":Tanh,
+        "linear":Linear,
+        "softmax":Softmax
+    }
+    
+    const [featureSize, units] = weightShape; // [featureSize, units]
+    const activatedOutput = new Float32Array(units * seqLen);
+    const z_values = new Float32Array(units * seqLen);
+
+    for (let t = 0; t < seqLen; t++) {
+        const input_featureOffset = t * featureSize;
+        const input_feature = input.subarray(input_featureOffset, input_featureOffset + featureSize);
+
+        const z_t = MatMul(input_feature, featureSize, units, weights, biases);
+
+        const output = activationFunction[activationFunc](z_t);
+
+        // write back to the final Buffer
+
+        z_values.set(z_t, t * units);
+        activatedOutput.set(output, t * units);
+    }
+
+    return {
+        activatedOutput: activatedOutput,
+        z_values: z_values
+    }
+}
+
+const positionalDenseBackward = (
+    layerInput,
+    layerOutput,
+    zs,
+    delta,
+    weights,
+    weightGrads,
+    biasGrads,
+    weightShape,
+    seqLen,
+    activationString,
+    deltaAlreadyIncludesActivationDerivative = false
+) => {
+    const activationDerivative = {
+        "relu": DReLu,
+        "sigmoid": DSigmoid,
+        "tanh": DTanh,
+        "linear": DLinear
+    };
+    const [featureSize, units] = weightShape;
+    const expectedInputSize = featureSize * seqLen;
+    const expectedOutputSize = units * seqLen;
+
+    if (
+        !Number.isInteger(seqLen) ||
+        seqLen <= 0 ||
+        !Number.isInteger(featureSize) ||
+        featureSize <= 0 ||
+        !Number.isInteger(units) ||
+        units <= 0
+    ) {
+        throw new RangeError("Invalid positional dense sequence or weight shape");
+    }
+    if (
+        layerInput.length < expectedInputSize ||
+        layerOutput.length < expectedOutputSize ||
+        zs.length < expectedOutputSize ||
+        delta.length < expectedOutputSize ||
+        weights.length < featureSize * units ||
+        weightGrads.length < featureSize * units ||
+        biasGrads.length < units
+    ) {
+        throw new RangeError("Positional dense backward input dimensions do not match the layer shape");
+    }
+
+    if (!deltaAlreadyIncludesActivationDerivative && activationString !== "softmax" && !activationDerivative[activationString]) {
+        throw new TypeError(`Unsupported positional dense activation derivative: ${activationString}`);
+    }
+
+    const inputDelta = new Float32Array(expectedInputSize);
+
+    for (let t = 0; t < seqLen; t++) {
+        const inputOffset = t * featureSize;
+        const outputOffset = t * units;
+        const activationDelta = delta.subarray(outputOffset, outputOffset + units);
+        let deltaZ = activationDelta;
+
+        if (!deltaAlreadyIncludesActivationDerivative) {
+            if (activationString === "softmax") {
+                deltaZ = DSoftmax(
+                    layerOutput.subarray(outputOffset, outputOffset + units),
+                    activationDelta
+                );
+            } else {
+                deltaZ = element_wise_mul(
+                    activationDerivative[activationString](zs.subarray(outputOffset, outputOffset + units)),
+                    activationDelta
+                );
+            }
+        }
+
+        for (let i = 0; i < featureSize; i++) {
+            let inputGradient = 0;
+            const weightOffset = i * units;
+
+            for (let j = 0; j < units; j++) {
+                inputGradient += weights[weightOffset + j] * deltaZ[j];
+                weightGrads[weightOffset + j] += layerInput[inputOffset + i] * deltaZ[j];
+            }
+
+            inputDelta[inputOffset + i] = inputGradient;
+        }
+
+        for (let j = 0; j < units; j++) {
+            biasGrads[j] += deltaZ[j];
+        }
+    }
+
+    return {
+        delta: inputDelta,
+        weightGrads,
+        biasGrads
+    };
+}
+
 module.exports = {
     Relu,
     Sigmoid,
@@ -1838,5 +1968,8 @@ module.exports = {
     computelayerNorm,
     computeLayerNormBackward,
     AccumulateGammaAndBetaGrads,
+
+    positionalDenseForward,
+    positionalDenseBackward,
 
 }

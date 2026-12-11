@@ -656,6 +656,17 @@ declare module 'neurex' {
          * @throws Size mismatch between the stored input and the projected output of the previous layers.
         */
         residualEnd(): object;
+
+        /**
+         * A `positionalDense` works like the classic `connectedLayer`(dense) except it uses same weights across every feature per timesteps. Suppose you have an input vector
+         * whose size is `featureSize * steps`, instead of passing the whole input to every weights, it takes the feature vector every steps and perform the operation similar of that
+         * connected layer.
+         * @param {Number} units output size per timestep. Default is `32`.
+         * @param {String} activation_function specify the activation function for this layer (Available: sigmoid, relu, tanh, linear, softmax). Default is `relu`.
+         * @param {Boolean} useBias when set to `false`, the layer will not use bias and will skip bias initialization. Default value is `true`.
+         * @returns {Object} `positional dense` layer config
+         */
+        positionalDense(units: number, activation_function: string, useBias: boolean): Object;
     }
 
     /**
