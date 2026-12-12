@@ -1011,7 +1011,7 @@ const CoreMultiHeadAttentionBackward = (delta, weights, Q, K, V, S, mhaOutput, a
  * @param {String} layerID 
  * @returns {{activatedOutput: Float32Array, z_values: Float32Array}}
  */
-const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationString, modelID, layerID) => float32_Modules.positionalDenseForward(
+const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationString, modelID, layerID) => functions.positionalDenseForward(
     input, 
     weights,
     biases,

@@ -1254,4 +1254,15 @@ declare module 'neurex' {
         */
         export async function exportToOnnx(model_config: object, filename?: string);
     }
+
+    /** contains APIs for exporting a model*/
+    export namespace exporters {
+        /**
+        * Exports model to JSON
+        * @param {Object} model_config - the neurex model
+        * @param {String} filename output filename. If filename is not provided, output filename will be `Model_<date-and-time>`
+        * @param {any} miscellaneous other data to be stored. Might cause the file to bloat.
+        */
+        export async function exportToJSON(model_config: object, filename?: string, miscellaneous?: any);
+    }
 }

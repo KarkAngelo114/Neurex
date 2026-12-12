@@ -4,7 +4,6 @@ export const {
     Neurex, // neurex class
     CsvDataHandler, // csv data loader class
     MinMaxScaler, // min-max scaler class
-    Annotator, // annotator class
     Layers,  // layer class
     metrics, // metrics namespace
     templates, // templates namespace
@@ -22,4 +21,6 @@ export const {
     devices, // devices namespace
     losses, // losses namespace
     beta, // public APIs available for use. If the APIs under this namespace has been stabilized, they will get moved to the appropriate namespace
+    exporters, // model exporters
+
 } = pkg;

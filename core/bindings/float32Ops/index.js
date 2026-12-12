@@ -1828,6 +1828,7 @@ const positionalDenseBackward = (
         "tanh": DTanh,
         "linear": DLinear
     };
+    
     const [featureSize, units] = weightShape;
     const expectedInputSize = featureSize * seqLen;
     const expectedOutputSize = units * seqLen;

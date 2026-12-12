@@ -24,6 +24,7 @@ const { LiteVGGNet } = require('./applications/models');
 const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy, MeanSquaredError, BinaryCrossEntropy } = require('./loss_functions/pluggable_loss');
 const { init } = require('./core/bindings/entry');
 const exportToOnnx = require('./core/exporters/onnx/onnx-exporter');
+const { exportToJSON } = require('./core/exporters/toJson');
 
 
 
@@ -116,5 +117,8 @@ module.exports= {
     },
     beta: {
         exportToOnnx
+    },
+    exporters: {
+        exportToJSON,
     }
 }
