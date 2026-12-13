@@ -181,7 +181,7 @@ const getEmbeddings = (tokenVector, weights, embeddingDim, modelID, layerID) => 
     layerID
 )
 
-const sinusoidalPE = (input, embeddingDim, sequenceLength, modelID, layerID) => functions.SinusoidalPositionalEncoding(
+const sinusoidalPE = (input, embeddingDim, sequenceLength, modelID, layerID) => float32_Modules.SinusoidalPositionalEncoding(
     input, 
     embeddingDim, 
     sequenceLength,
@@ -307,13 +307,14 @@ const categorical_cross_entropy = (p, a, epsilon = 1e-15) => float32_Modules.cat
  * @param {Float32Array} p 
  * @param {Arrayy<Number>} a 
  * @param {Number} epsilon 
+ * @param {Array<Number>} ignored_indexes
  * @returns 
  */
-const sparse_categorical_cross_entropy = (p, a, epsilon = 1e-15, ignoreIndex) => functions.sparse_categorical_cross_entropy(
+const sparse_categorical_cross_entropy = (p, a, epsilon = 1e-15, ignoreIndexes) => functions.sparse_categorical_cross_entropy(
     new Float32Array(p), 
     new Int32Array(a), 
     epsilon, 
-    ignoreIndex
+    ignoreIndexes
 );
 /**
  * 
@@ -1034,7 +1035,7 @@ const positionalDenseBackward = (
     seqLen,
     activationString,
     deltaAlreadyIncludesActivationDerivative = false
-) => float32_Modules.positionalDenseBackward(
+) => functions.positionalDenseBackward(
     layerInput,
     layerOutput,
     zValues,

@@ -739,11 +739,12 @@ const categorical_cross_entropy = (predictions, actuals, epsilon) => {
     return loss;
 }
 
-const sparse_categorical_cross_entropy = (predictions, actuals, epsilon, ignore_index) => {
+const sparse_categorical_cross_entropy = (predictions, actuals, epsilon, ignore_indexes) => {
     let loss = 0;
     let validCount = 0;
+
     for (let i = 0; i < actuals.length; i++) {
-        if (ignore_index >= 0 && actuals[i] === ignore_index) continue;
+        if (ignore_indexes?.includes(actuals[i])) continue;
 
         const p = Math.max(predictions[actuals[i]], epsilon);
         loss -= Math.log(p);

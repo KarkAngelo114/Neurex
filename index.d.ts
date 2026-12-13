@@ -1216,10 +1216,10 @@ declare module 'neurex' {
         /**
          * `Sparse Categorical Cross Entropy` is a multi-class classification loss function that expects integer class labels (like `0`, `1`, `2`) instead of one-hot encoded vectors (like `[1, 0, 0]`, `[0, 1, 0]`, `[0, 0, 1]`)
          * @function
-         * @param {Number} ignore_index is an integer parameter that specifies a target class value to exclude from loss and gradient calculations.
+         * @param {Array<Number>} ignore_indexes is an array parameter that holds specific a target class value(s) to exclude from loss and gradient calculations.
          * @param {Number} epsilon A tiny positive constant added to the denominator. Default value is `1e-15`.
          */
-        export function SparseCategoricalCrossEntropy(ignore_index: number, epsilon?: number): loss_func_returned_obj;
+        export function SparseCategoricalCrossEntropy(ignore_indexes: number[], epsilon?: number): loss_func_returned_obj;
 
         /**
          * `Categorical Cross Entropy` is a loss function used for multi-class classification when labels are one-hot encoded. It measures how far your model's predicted class probabilities are from the true target distribution, penalizing low confidence on the right class.

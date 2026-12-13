@@ -4,31 +4,40 @@ const errFlags = require("../err_flags");
 const { createTensorBuffer } = require('../utils/utils');
 const UUID = require('crypto');
 
-const SparseCategoricalCrossEntropy = (ignore_index = -1,  epsilon = 1e-15) => {
+const SparseCategoricalCrossEntropy = (ignore_indexes = [],  epsilon = 1e-15) => {
+    if (!Array.isArray(ignore_indexes)) {
+        console.error(`[ERROR] "ignore_indexes" parameter is a type of "${typeof ignore_indexes}". Expects "array".`);
+        throw new TypeError(errFlags.VALUE_TYPE_ERR);
+    }
+
     return {
         name: "SparseCategoricalCrossEntropy",
-        ignore_index,
+        ignore_indexes: ignore_indexes,
         run: (data) => {
             const preds = data.predictions; // predictions
             const indexes = data.actuals; // index are the target labels
             const validIndexes = [];
 
             for (const index of indexes) {
-                if (ignore_index >= 0 && index === ignore_index) {
+                if (ignore_indexes.includes(index)) {
                     continue;
                 }
+
                 if (!Number.isInteger(index)) {
                     throw new Error(errFlags.ERR_TENSOR_SHAPE_INCOMPATIBLE);
                 }
+
                 if (index < 0) {
                     console.error("The indexes array has a negative number");
                     throw new Error(errFlags.NEGATIVE_NUMBER_ARGUMENT);
                 }
+
                 if (index >= preds.length) {
                     console.error("[Error] A target index must be smaller than the prediction vector length. Check how many classes you have and the output size of your model.");
                     console.log(`Vector size: ${preds.length} but an index value "${index}" was found.`);
                     throw new Error(errFlags.ERR_TENSOR_SHAPE_INCOMPATIBLE);
                 }
+
                 validIndexes.push(index);
             }
 
@@ -40,7 +49,7 @@ const SparseCategoricalCrossEntropy = (ignore_index = -1,  epsilon = 1e-15) => {
                 };
             }
 
-            const loss = sparse_categorical_cross_entropy(preds, validIndexes, epsilon, ignore_index);
+            const loss = sparse_categorical_cross_entropy(preds, validIndexes, epsilon, ignore_indexes);
 
             for (const index of validIndexes) {
                 preds[index] -= 1;
