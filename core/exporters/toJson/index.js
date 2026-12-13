@@ -10,8 +10,8 @@ const exportToJSON = async (model_config, filename = filename = `Model_${new Dat
     }
 
     const model = model_config.model;
-    const weights = model.map(m => Array.from(m.weights));
-    const biases = model.map(m => Array.from(m.biases));
+    const weights = [];
+    const biases = [];
 
     const layers = model.map(layer => ({
         layer_name: layer.layer_name,
@@ -42,6 +42,14 @@ const exportToJSON = async (model_config, filename = filename = `Model_${new Dat
         isParametric: layer?.isParametric,
         layerID: layer?.layerID
     }));
+
+    model.forEach(layer => {
+        if (layer.isParametric) {
+            weights.push(Array.from(layer.weights));
+            biases.push(Array.from(layer.biases));
+        }
+    })
+
     
     const output = {
         num_layers: model.length,
