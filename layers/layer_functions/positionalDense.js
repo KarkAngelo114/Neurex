@@ -81,7 +81,9 @@ const applyDerivativeAndComputeGradients = (data) => {
         layerData.weightShape,
         layerData.seqLen,
         layerData.activation_function.name,
-        data.deltaAlreadyIncludesActivationDerivative === true
+        data.deltaAlreadyIncludesActivationDerivative === true,
+        data.modelID,
+        layerData.layerID
     );
 
     if (delta.some(Number.isNaN)) {

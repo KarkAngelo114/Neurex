@@ -1034,7 +1034,9 @@ const positionalDenseBackward = (
     weightShape,
     seqLen,
     activationString,
-    deltaAlreadyIncludesActivationDerivative = false
+    deltaAlreadyIncludesActivationDerivative = false,
+    modelID,
+    layerID
 ) => functions.positionalDenseBackward(
     layerInput,
     layerOutput,
@@ -1046,7 +1048,9 @@ const positionalDenseBackward = (
     weightShape,
     seqLen,
     activationString.toLowerCase(),
-    deltaAlreadyIncludesActivationDerivative
+    deltaAlreadyIncludesActivationDerivative,
+    modelID,
+    layerID
 );
 
 /**
