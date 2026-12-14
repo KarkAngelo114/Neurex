@@ -3,7 +3,7 @@ const errFlags = require('../../err_flags');
 const { positionalDenseForward, positionalDenseBackward } = require("../../core/bindings/entry");
 
 const initParams = (size, shape, layer_data) => {
-    const [h, w, featureSize, seqLen] = shape; // shape arrangement: [H, W, D, S]
+    const [, , featureSize, seqLen] = shape; // shape arrangement: [H, W, D, S]
     const outputSize = layer_data.units;
 
     const TotalWeightSize = outputSize * featureSize;

@@ -451,7 +451,7 @@ function CustomScheduler() {
 Use monitoring tool plugins to monitor training in real-time!
 
 ```JavaScript
-const { Neurex, Layers, lossVisualizer, modelVisualizer, lossLandscapeVisualizer } = require('neurex');
+const { Neurex, Layers, lossVisualizer, modelVisualizer, lossLandscapeVisualizer, losses } = require('neurex');
 
 (async () => {
     const nrx = new Neurex();
@@ -472,7 +472,11 @@ const { Neurex, Layers, lossVisualizer, modelVisualizer, lossLandscapeVisualizer
         ]
     })
 
-    await nrx.train(X, Y, 'categorical_cross_entropy', 1000, 12);
+    await nrx.train(X, Y, {
+        loss: losses.CategoricalCrossEntropy(),
+        epoch: 100,
+        batchSize: 8
+    });
 
 })()
 ```
