@@ -3,6 +3,7 @@
         "price",
         "area",
         "bedrooms",
+        "bathrooms",
         "stories",
         "parking"
     ],
