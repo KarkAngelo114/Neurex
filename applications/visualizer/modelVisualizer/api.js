@@ -10,6 +10,7 @@ const viewer = document.getElementById("renderer");
 const tooltip = document.getElementById("tooltip");
 const list = document.getElementById("list");
 const gridButton = document.getElementById("gridControllerButton");
+const heatMapButton = document.getElementById("OutputHeatMapControllerButton");
 
 const sceneController = createSceneController(viewer, gridButton);
 const pointer = createPointerController(viewer, tooltip);
@@ -21,26 +22,33 @@ let animatedLayers = [];
 let dataFlowGroup = null;
 let hoveredObject = null;
 let originalEmissive = null;
+let isHeatmapEnabled = false;
+let data;
 
-// Handles incoming model data from the visualizer worker.
-ws.onmessage = event => {
-    const wsData = JSON.parse(event.data);
-    const data = wsData.type === "HISTORICAL_DATA" ? wsData.payload.at(-1) : wsData;
-
+function renderCurrentModel() {
     if (!data?.layers) return;
-
-    updateHud(data);
 
     const result = renderModel(data.layers, {
         modelGroup: sceneController.modelGroup,
         gridHelper: sceneController.gridHelper,
         controls: sceneController.controls,
+        enableOutputLayerAsHeatMap: isHeatmapEnabled
     });
 
     animatedLayers = result.animatedLayers;
     dataFlowGroup = result.dataFlowGroup;
+}
 
+// Handles incoming model data from the visualizer worker.
+ws.onmessage = event => {
+    const wsData = JSON.parse(event.data);
+    data = wsData.type === "HISTORICAL_DATA" ? wsData.payload.at(-1) : wsData;
+
+    if (!data?.layers) return;
+
+    updateHud(data);
     listLayers(data.layers, list);
+    renderCurrentModel();
 };
 
 // Highlights the hovered layer and shows its tooltip.
@@ -88,7 +96,15 @@ function animate() {
     sceneController.render();
 }
 
+function toggleHeatmaps() {
+    isHeatmapEnabled = !isHeatmapEnabled;
+    heatMapButton.textContent = isHeatmapEnabled ? "Disable Heatmaps" : "Enable Heatmaps";
+    renderCurrentModel();
+}
+
+
 window.addEventListener("resize", () => sceneController.resize());
 window.gridDisplayController = sceneController.toggleGrid;
+window.heatmapDisplayController = toggleHeatmaps;
 
 animate();

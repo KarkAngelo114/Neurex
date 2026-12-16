@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { BASE_GAP } from "./constants.js";
 import { createDataFlowParticles } from "./dataFlow.js";
+import { addOutputHeatmap } from "./helpers.js";
 
 import { renderSpatial } from "./layers/spatial.js";
 import { renderReshape } from "./layers/reshape.js";
@@ -30,7 +31,14 @@ const LAYER_RENDERERS = {
 };
 
 // Clears the scene and renders every layer in the model in order.
-export function renderModel(layerData, { modelGroup, gridHelper, controls }) {
+export function renderModel(layerData, { modelGroup, gridHelper, controls, enableOutputLayerAsHeatMap }) {
+    modelGroup.traverse(object => {
+        if (object.userData?.outputHeatmapTexture) {
+            object.userData.outputHeatmapTexture.dispose();
+            object.userData.outputHeatmapGeometry?.dispose();
+            object.userData.outputHeatmapMaterial?.dispose();
+        }
+    });
     modelGroup.clear();
 
     const animatedLayers = [];
@@ -48,7 +56,17 @@ export function renderModel(layerData, { modelGroup, gridHelper, controls }) {
         if (!renderer) return;
 
         state.index = index;
-        renderer(layer, state);
+        const layerMesh = renderer(layer, state);
+        if (
+            enableOutputLayerAsHeatMap &&
+            layerMesh &&
+            layer.layer_name !== "Reshape" &&
+            layer.layer_name !== "Residual Start" &&
+            layer.layer_name !== "Residual End" &&
+            layer.layer_name !== "Sinusoidal Encoding"
+        ) {
+            addOutputHeatmap(layerMesh, layer);
+        }
     });
 
     // Position the grid floor below the tallest input shape.

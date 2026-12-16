@@ -42,6 +42,7 @@ const feedforward = (data) => {
 
     layerData.cache = {
         input: input,
+        layer_output: outputs
     }
 
     return { 

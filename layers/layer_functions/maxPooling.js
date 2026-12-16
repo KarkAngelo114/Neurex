@@ -47,7 +47,10 @@ const feedforward = (data) => {
     const modelID = data.modelID;
     let {output, maxIndices} = MaxPool(input, poolsize, inputShape, outputShape, strides, modelID, layerID);
 
-    layerData.maxIndices = maxIndices;
+    layerData.cache = {
+        layer_output: output,
+        indices: maxIndices
+    };
 
     if (output.some(v => Number.isNaN(v))) {
         console.error("NaN detected after pooling operation in maxpooling during feedforward");
@@ -63,7 +66,7 @@ const applyDerivativeAndComputeGradients = (data) => {
 
     const layerData = data.layerData;
     const [inputH, inputW, inputD] = layerData.inputShape;
-    const indices = layerData.maxIndices;
+    const indices = layerData.cache.indices;
     const delta = data.delta;
     const modelID = data.modelID;
     const layerID = layerData.layerID;

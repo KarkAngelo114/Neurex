@@ -62,7 +62,8 @@ const feedforward = (data) => {
         Q: Q, 
         K: K, 
         V: V,
-        S: S
+        S: S,
+        layer_output: output
     };
 
     if (output.some(v => Number.isNaN(v))) throw new Error("[ERROR]---- output array has NaNs (Simple Attention during feed forward)");

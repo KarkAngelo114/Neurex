@@ -138,13 +138,11 @@ predict() shape-mismatch test passed.
 Command: node --check core/core.js and node --check tests/core/neurex.test.js
 Result: both files passed syntax checks.
 
-8. [MEDIUM] LiteVGGNet() hard-codes a relative path.
-   applications/models/index.js loads "./neurex/applications/models/
-   LiteVGGNet.nrx", which only resolves when the process cwd is the parent of
-   a folder named "neurex". Loading normally fails, and because
-   loadSavedModel() calls process.exit(1), calling LiteVGGNet() kills Jest.
-   The test therefore only checks the factory's presence.
-   Fix: resolve the path with __dirname/path.join.
+8. [RESOLVED] LiteVGGNet() used a caller-working-directory-dependent path.
+   The factory now resolves its bundled LiteVGGNet.nrx asset from __dirname.
+   loadSavedModel() resolves relative paths from process.cwd() and now accepts
+   absolute paths without corrupting them on Windows. Missing files report the
+   resolved path. The factory is tested from a temporary working directory.
 
 9. [MEDIUM] CsvDataHandler.extractColumn() return shape differs from typings.
    index.d.ts promises any[]; implementation returns [[value], ...] per row.
@@ -249,8 +247,7 @@ NOT COVERED / LIMITATIONS
   forward pass completes, not gradient values against a reference.
 - ONNX numerical equivalence and translators other than the dense chain;
   only dense export and unsupported-layer rejection were exercised.
-- LiteVGGNet() live load (blocked by the hard-coded path + process.exit) and
-  live MNIST download (fetch is mocked for offline determinism).
+- Live MNIST download (fetch is mocked for offline determinism).
 - Annotator end-to-end classification and file moves (blocked by missing
   Neurex.get_task_type()).
 - VGG16() is validated structurally (20 layers) but not instantiated: its two
@@ -260,3 +257,21 @@ NOT COVERED / LIMITATIONS
   the provided reporter reads custom `expected`/`outcome` fields that Jest
   does not populate automatically. The test description + PASSED remark carry
   the actual outcome.
+
+FOLLOW-UP VALIDATION (2026-12-16)
+---------------------------------
+Command: npm test -- --runInBand tests/applications/applications.test.js
+Result: passed; includes loading LiteVGGNet.nrx from a temporary working directory.
+
+Command: npm test -- --runInBand tests/core/neurex.test.js -t "absolute model path|resolved path when a model file is missing"
+Result: 2 focused model-path tests passed.
+
+Command: npm test -- --runInBand tests/applications/applications.test.js tests/core/neurex.test.js
+Result: application suite passed. The core suite had three unrelated failures:
+two sparse-loss tests pass scalar arguments where an array is required, and
+releaseMem() is expected to throw a ReferenceError that does not occur.
+
+Command: node --check applications/models/index.js; node --check core/core.js;
+         node --check tests/applications/applications.test.js;
+         node --check tests/core/neurex.test.js
+Result: all syntax checks passed.

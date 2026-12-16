@@ -5,18 +5,19 @@
  */
 
 const nrx = require('../../index.js');
-const { isFloat32Array, silenceConsole } = require('../helpers/testUtils');
+const { isFloat32Array, silenceConsole, inTempDir } = require('../helpers/testUtils');
 
 const { LiteVGGNet } = nrx.applications.models;
 const { lossVisualizer, lossLandscapeVisualizer, modelVisualizer } = nrx.applications.visualizers;
 const { mnist_digits } = nrx.datasets;
 
 describe('applications.models', () => {
-    test('LiteVGGNet() is exposed as an async factory', () => {
+    test('LiteVGGNet() resolves its bundled model independently of the working directory', async () => {
         expect(typeof LiteVGGNet).toBe('function');
-        // Not invoked: it loads a hard-coded "./neurex/..." path and the core
-        // loader calls process.exit(1) on failure, which would kill Jest.
-        // Path defect logged in TEST_REPORT.txt.
+
+        const config = await inTempDir(() => LiteVGGNet(true));
+
+        expect(config.model.length).toBeGreaterThan(0);
     });
 });
 

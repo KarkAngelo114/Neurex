@@ -1,10 +1,11 @@
 const Neurex = require("../../core/core");
+const path = require("path");
 
 
 const LiteVGGNet  = async (freezeWeights) => {
     const model = new Neurex();
 
-    await model.loadSavedModel(`./neurex/applications/models/LiteVGGNet.nrx`, {
+    await model.loadSavedModel(path.join(__dirname, "LiteVGGNet.nrx"), {
         showLog: false,
         freezeWeights: freezeWeights
     });

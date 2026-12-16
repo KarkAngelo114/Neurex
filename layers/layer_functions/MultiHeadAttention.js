@@ -67,7 +67,8 @@ const feedforward = (data) => {
         K: K, 
         V: V,
         mhaOutput: mhaOutput,
-        S_perHead: S_perHead
+        S_perHead: S_perHead,
+        layer_output: finalOutput
     };
 
     if (finalOutput.some(v => Number.isNaN(v))) {

@@ -276,6 +276,8 @@ _Note: `nrx` (or neurex) models are exclusive model file format in `Neurex` only
 
 To load `.nrx` models, you can use `loadSavedModel()`. This will load and recontruct your trained model
 
+Pass an absolute path, or a relative path resolved from the process working directory.
+
 ```Javascript
 const { Neurex, Layers } = require('neurex');
 

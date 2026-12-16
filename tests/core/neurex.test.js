@@ -388,6 +388,36 @@ describe('saveModel()/loadSavedModel()', () => {
         }
     });
 
+    test('loadSavedModel accepts an absolute model path', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const { model } = buildMLP();
+            model.saveModel('absolute-path');
+
+            const loaded = new Neurex();
+            await loaded.loadSavedModel(path.join(tempDir, 'absolute-path.nrx'), { freezeWeights: true });
+
+            expect(loaded.num_layers).toBe(2);
+        } finally {
+            restore();
+        }
+    });
+
+    test('loadSavedModel reports the resolved path when a model file is missing', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const missingPath = path.join(tempDir, 'missing-model.nrx');
+
+            await expect(new Neurex().loadSavedModel(missingPath)).rejects.toThrow(
+                `Model file not found: ${missingPath}`
+            );
+        } finally {
+            restore();
+        }
+    });
+
     test('saveModel() stores miscellaneous data that get_miscellaneous_data() returns', async () => {
         const restore = silenceConsole();
 

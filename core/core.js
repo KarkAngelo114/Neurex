@@ -319,8 +319,7 @@ class Neurex {
                 throw new Error(errFlags.LOAD_MODEL_ERR)
             }
 
-            const dir = process.cwd();
-            const model_file = path.join(dir, `${model}`);
+            const model_file = path.resolve(process.cwd(), model);
 
             if (showLog) {
                 console.log(`${color.yellow}[INFO]${color.reset} Loading model from ${model_file}`)
@@ -334,7 +333,15 @@ class Neurex {
             }
 
             // Read file
-            const rawBuffer = fs.readFileSync(model_file);
+            let rawBuffer;
+            try {
+                rawBuffer = fs.readFileSync(model_file);
+            } catch (error) {
+                if (error.code === 'ENOENT') {
+                    throw new Error(`Model file not found: ${model_file}`);
+                }
+                throw error;
+            }
 
             // Validate magic header
             const header = rawBuffer.slice(0, 4).toString('utf-8');
@@ -407,7 +414,6 @@ class Neurex {
             this.lastLayerObject = this.layers[this.layers.length - 1];
             
         } catch (error) {
-            console.log(error);
             throw error;
         }
     }
@@ -650,6 +656,12 @@ class Neurex {
 
             // initial dispatch so that visualizers will already have data to show but dummy
             if (this.visualizers.length > 0) {
+
+                // Run one forward pass so layer outputs (caches) are available to visualizers
+                // from the first render (e.g. for the output heatmap toggle).
+                if (trainX.length > 0) {
+                    this.feedforward(trainX[0]);
+                }
 
                 // pass data to the visualizer plugin and call the visualize() factory function. 
                 // Note: any visualizer plugins must expose a visualize() function and accepts an Object argument.
