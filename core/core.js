@@ -871,7 +871,7 @@ class Neurex {
                     }
 
                     if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name  === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
-                        visualizerData.accuracy = 0;
+                        visualizerData.accuracy = accuracy;
                     }
 
                     const modelData = {

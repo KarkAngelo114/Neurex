@@ -1105,6 +1105,8 @@ declare module 'neurex' {
     export interface lossLandscapeOption {
         /** re-render the loss landscape every N epoch. */
         renderEveryTargetEpoch?: number;
+        /** localhost port to start NodeJS server as a child process. */
+        port?: number
     }
 
     /**
@@ -1123,8 +1125,9 @@ declare module 'neurex' {
         export namespace visualizers {
             /**
             * The `lossVisualizer` is built in application for visualizing training progress. Keep track of loss and accuracy (if present) in a moving graph.
+            * @param {Number} port localhost port to start NodeJS server as a child process.
             */
-            export function lossVisualizer(): Object;
+            export function lossVisualizer(port?: number): Object;
 
             /**
             * 
@@ -1134,8 +1137,9 @@ declare module 'neurex' {
 
             /**
             * a visualizer tool that visualize model architecture and parameters
+            * @param {Number} port localhost port to start NodeJS server as a child process.
             */
-            export function modelVisualizer(): Object;
+            export function modelVisualizer(port?: number): Object;
         }
     }
 

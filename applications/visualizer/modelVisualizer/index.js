@@ -2,8 +2,7 @@ const { Worker } = require('worker_threads');
 const path = require('path');
 const { yellow, reset } = require('../../../color-code');
 
-const modelVisualizer = () => {
-    let port = 7003; 
+const modelVisualizer = (port = 7003) => {
     let worker = null;
 
     return {

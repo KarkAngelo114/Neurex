@@ -25,6 +25,7 @@ const size = 5000;
 const divisions = 500;
 const gridHelper = new THREE.GridHelper(size, divisions);
 const fontLoader = new FontLoader();
+
 const reshapeFont = fontLoader.loadAsync(
     "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/fonts/helvetiker_regular.typeface.json"
 );

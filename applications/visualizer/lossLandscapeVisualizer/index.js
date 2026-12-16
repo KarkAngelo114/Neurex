@@ -17,11 +17,7 @@ function typedArrayReplacer(key, value) {
     return value;
 }
 
-function lossLandscapeVisualizer({ renderEveryTargetEpoch = 100 } = {}) {
-    let port = 7002; 
-    let clients = new Set(); 
-    let server;
-    let wss;
+function lossLandscapeVisualizer({ renderEveryTargetEpoch = 100, port = 7002 } = {}) {
     let worker = null;
 
     return {

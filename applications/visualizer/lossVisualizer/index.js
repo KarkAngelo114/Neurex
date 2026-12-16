@@ -2,9 +2,8 @@ const { Worker } = require('worker_threads');
 const path = require('path');
 const { yellow, reset } = require('../../../color-code');
 
-function lossVisualizer() {
+function lossVisualizer(port = 7001) {
     let worker = null;
-    const port = 7001;
 
     return {
         type: "visualizers",

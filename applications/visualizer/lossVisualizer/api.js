@@ -5,9 +5,8 @@ const loss = document.getElementById('loss');
 const accuracy = document.getElementById('accuracy-label');
 const batchSize = document.getElementById('batch-size');
 const duration = document.getElementById('duration');
-const version = document.getElementById('version');
 
-const socket = new WebSocket("ws://localhost:7001");
+const socket = new WebSocket(`ws://${location.host}`);
 let hasAccuracyDataset = false;
 let isUserInteracting = false;
 
@@ -97,8 +96,7 @@ const myLineChart = new Chart(ctx, {
 socket.onmessage = (event) => {
     const data = JSON.parse(event.data);
 
-    // Update basic UI labels
-    
+    // Update basic UI label
     if (!data.epoch) {
         epoch.textContent = `Fetching data...`;
     }
@@ -110,7 +108,6 @@ socket.onmessage = (event) => {
     if (learningRate && data.learningRate) learningRate.textContent = data.learningRate;
     if (batchSize && data.totalBatchSize) batchSize.textContent = data.totalBatchSize;
     if (duration && data.duration) duration.textContent = data.duration;
-    if (version && data.version) version.textContent = `Neurex v${data.version}`;
 
     render(data);
 };
@@ -119,8 +116,6 @@ function render(data) {
     // Push new data points into the existing chart
     myLineChart.data.labels.push(data.epoch);
     myLineChart.data.datasets[0].data.push(data.loss);
-
-    console.log(data.accuracy);
 
     if (data.accuracy !== undefined && data.accuracy !== null) {
         if (accuracy) {
