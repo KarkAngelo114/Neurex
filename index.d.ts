@@ -736,6 +736,16 @@ declare module 'neurex' {
         decode(token_array: number[], word2id: { [token: string]: number }): string;
     }
 
+    export interface encodingOptions {
+        /** tokenization strategy */
+        tokenization_level: "word-level" | "sub-word-level";
+        /** The length of the encoded token containing token IDs. */
+        max_length: number;
+        /** side where `<PAD>` tokens are added when the input is shorter than `maxLength`. Defaults to `"right" */
+        paddint_position?: "left" | "rigt"
+
+    }
+
     /**
      * preprocessor functions namespace. Consists of built-in functions used for preprocessing data like `split_dataset`, `OneHotEncoded`, `IntegerLabeling`
      *  `BinaryLabeling`, `load_images_from_directory`, `load_single_image`, `load_multiple_images`, `tokenize`, `buildVocab`, `buildWord2Id`, `Encode`, and `trainTokenizer`
@@ -830,6 +840,7 @@ declare module 'neurex' {
         /**
         * @function buildVocab - allows you to tokenized an entire corpus into tokens of words, symbols, numbers and removing duplicated words.
         * @param sentences an array of sentences or large corpus
+        * @param tokenization_level tokenization strategy
         * @returns {Array<String>} an array of tokenized words
         */
         export function buildVocab(sentences: Array<String>, tokenization_level: "word-level" | "sub-word-level"): Array<String>;
@@ -845,10 +856,10 @@ declare module 'neurex' {
         * @function Encode tokenize a sentence and assign token IDs returning an array of token IDs.
         * @param {String} sentence input sentence or prompt
         * @param {Object} buildWord2Id_output the output after calling `buildWord2Id()` function. This key-value object will be use to encode the input sentence and assign corresponding token IDs based on the words in `buildWord2Id_output`
-        * @param {Number} max_length The length of the encoded token containing token IDs.
+        * @param {encodingOptions} options encoding option.
         * @returns {Array<Number>} an array of token IDs to be use for token embeddings in the embedding layer 
         */
-        export function Encode(sentence: String, buildWord2Id_output: Object, max_length: Number): Array<Number>;
+        export function Encode(sentence: String, buildWord2Id_output: Object, options: encodingOptions): Array<Number>;
 
         /**
          * @function BPE_text_tokenizer is a subword tokenization method that builds a vocabulary by repeatedly merging the most frequent adjacent pairs of characters or bytes in a training corpus.
