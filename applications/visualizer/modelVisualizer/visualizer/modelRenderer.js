@@ -56,6 +56,10 @@ export function renderModel(layerData, { modelGroup, gridHelper, controls, enabl
         if (!renderer) return;
 
         state.index = index;
+        const shapeDimensions = [...(layer.inputShape || []), ...(layer.outputShape || [])]
+            .filter(value => Number.isFinite(value) && value > 0);
+        state.currentFootprint = Math.min(224, Math.max(0, ...shapeDimensions));
+
         const layerMesh = renderer(layer, state);
         if (
             enableOutputLayerAsHeatMap &&
@@ -65,7 +69,8 @@ export function renderModel(layerData, { modelGroup, gridHelper, controls, enabl
             layer.layer_name !== "Residual End" &&
             layer.layer_name !== "Sinusoidal Encoding"
         ) {
-            addOutputHeatmap(layerMesh, layer);
+            const outputHeatmap = addOutputHeatmap(layerMesh, layer);
+            if (outputHeatmap) modelGroup.add(outputHeatmap);
         }
     });
 

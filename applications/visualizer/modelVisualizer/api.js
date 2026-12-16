@@ -60,12 +60,13 @@ function updateHover() {
         const object = intersects[0].object;
 
         if (hoveredObject !== object) {
-            if (hoveredObject && originalEmissive) {
+            if (hoveredObject && originalEmissive !== null && hoveredObject.material?.emissive) {
                 hoveredObject.material.emissive.setHex(originalEmissive);
             }
             hoveredObject = object;
-            originalEmissive = hoveredObject.material.emissive.getHex();
-            hoveredObject.material.emissive.setHex(0x555555);
+            const emissive = hoveredObject.material?.emissive;
+            originalEmissive = emissive ? emissive.getHex() : null;
+            if (emissive) emissive.setHex(0x555555);
             document.body.style.cursor = "pointer";
 
             if (object.userData && object.userData.name) {
@@ -74,8 +75,11 @@ function updateHover() {
             }
         }
     } else if (hoveredObject) {
-        if (originalEmissive) hoveredObject.material.emissive.setHex(originalEmissive);
+        if (originalEmissive !== null && hoveredObject.material?.emissive) {
+            hoveredObject.material.emissive.setHex(originalEmissive);
+        }
         hoveredObject = null;
+        originalEmissive = null;
         document.body.style.cursor = "default";
         tooltip.style.display = "none";
     }

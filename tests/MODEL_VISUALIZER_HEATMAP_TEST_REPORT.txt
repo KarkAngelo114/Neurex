@@ -1,0 +1,35 @@
+Model Visualizer Heatmap Test Report
+====================================
+
+Problem
+-------
+The output heatmap treated channel dimensions as extra image columns, mapped
+raw activations directly to a [0, 1] color scale, and placed matching planes on
+both faces of a layer. This could distort the output shape and produce dark or
+visually inconsistent maps. Layer spacing also stayed fixed as output shapes
+grew.
+
+Changes verified
+----------------
+- Output values are normalized per layer, channel values are reduced into a
+  spatial map, and singleton leading dimensions are removed when laying out
+  the output shape.
+- Each valid output is rendered as its own plane after the producing layer,
+  using the output's spatial dimensions. The texture uses sRGB colors and
+  corrected vertical orientation.
+- Z-clearance grows with the represented output footprint.
+- Heatmap hover does not assume the mesh material has an emissive property.
+
+Validation
+----------
+- node --check passed for helpers.js, modelRenderer.js, and api.js.
+- Browser assertions passed for [2, 2, 2] spatial output dimensions,
+  [1, 1, 2, 3] sequence output dimensions, texture color space/orientation,
+  separate output meshes, and footprint-based clearance.
+- Browser integration produced two separate output planes for two rendered
+  layers; their widths matched the outputs [4] and [64].
+- The live visualizer loaded its 16-layer model with heatmaps enabled.
+
+Result
+------
+All targeted checks passed. No further fix was indicated by this validation.

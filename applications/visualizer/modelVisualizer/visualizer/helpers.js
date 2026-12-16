@@ -14,7 +14,8 @@ export function allocateZ(state, depth = 0) {
     else state.currentZ = depth / 2;
 
     const centerZ = state.currentZ;
-    state.currentZ += depth / 2 + state.baseGap;
+    const footprintClearance = Math.min((state.currentFootprint || 0) * 0.08, 24);
+    state.currentZ += depth / 2 + state.baseGap + footprintClearance;
     return centerZ;
 }
 
@@ -52,7 +53,7 @@ const WARM_SCALE = [
     [255, 244, 196], // 1.00: light warm cream
 ];
 
-// Maps a fixed value in [0, 1] to a warm RGB color.
+// Maps a normalized value in [0, 1] to a warm RGB color.
 function warmColor(value) {
     const t = Number.isFinite(value) ? clamp(value, 0, 1) : 0;
     const scaled = t * (WARM_SCALE.length - 1);
@@ -68,28 +69,72 @@ function warmColor(value) {
     ];
 }
 
-// Adds value-colored output textures to both ends of a rendered layer.
-// Values <= 0 use the darkest warm color and values >= 1 use the lightest.
+// Adds a shape-aware output plane just beyond the layer's output side.
 export function addOutputHeatmap(layerMesh, layer) {
     const output = layer.cache?.layer_output;
     if (!output || typeof output.length !== "number" || output.length === 0) return;
 
     const values = output;
-    const dimensions = (layer.outputShape || []).filter(value => Number.isInteger(value) && value > 1);
-    let columns;
-    let rows;
+    let dimensions = layer.outputShape;
+    const shapeIsValid =
+        Array.isArray(dimensions) &&
+        dimensions.length > 0 &&
+        dimensions.every(value => Number.isInteger(value) && value > 0) &&
+        dimensions.reduce((product, value) => product * value, 1) === values.length;
 
-    if (dimensions.length >= 3 && dimensions.reduce((product, value) => product * value, 1) === values.length) {
-        rows = dimensions[0];
-        columns = dimensions.slice(1).reduce((product, value) => product * value, 1);
-    } else if (dimensions.length === 2 && dimensions[0] * dimensions[1] === values.length) {
-        [columns, rows] = dimensions;
-    } else if (dimensions.length === 1 && dimensions[0] === values.length) {
-        columns = dimensions[0];
-        rows = 1;
+    if (!shapeIsValid) {
+        const fallbackColumns = Math.ceil(Math.sqrt(values.length));
+        dimensions = [Math.ceil(values.length / fallbackColumns), fallbackColumns];
     } else {
-        columns = Math.ceil(Math.sqrt(values.length));
-        rows = Math.ceil(values.length / columns);
+        dimensions = dimensions.slice();
+    }
+
+    while (dimensions.length > 2 && dimensions[0] === 1) dimensions.shift();
+
+    let rows;
+    let columns;
+    let channelCount = 1;
+    let channelsFirst = false;
+
+    if (dimensions.length === 3) {
+        [rows, columns, channelCount] = dimensions;
+    } else if (dimensions.length > 3) {
+        rows = dimensions[dimensions.length - 2];
+        columns = dimensions[dimensions.length - 1];
+        channelCount = dimensions.slice(0, -2).reduce((product, value) => product * value, 1);
+        channelsFirst = true;
+    } else if (dimensions.length === 2) {
+        [rows, columns] = dimensions;
+    } else {
+        rows = 1;
+        columns = dimensions[0] || 1;
+    }
+
+    const outputValues = new Float32Array(rows * columns);
+    let minValue = Infinity;
+    let maxValue = -Infinity;
+
+    for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < columns; x++) {
+            let sum = 0;
+            let count = 0;
+            for (let channel = 0; channel < channelCount; channel++) {
+                const index = channelsFirst
+                    ? (channel * rows + y) * columns + x
+                    : (y * columns + x) * channelCount + channel;
+                const value = Number(values[index]);
+                if (!Number.isFinite(value)) continue;
+                sum += value;
+                count++;
+            }
+
+            const value = count > 0 ? sum / count : NaN;
+            outputValues[y * columns + x] = value;
+            if (Number.isFinite(value)) {
+                minValue = Math.min(minValue, value);
+                maxValue = Math.max(maxValue, value);
+            }
+        }
     }
 
     const textureWidth = Math.min(columns, 256);
@@ -100,8 +145,12 @@ export function addOutputHeatmap(layerMesh, layer) {
         const sourceY = Math.min(rows - 1, Math.floor(y * rows / textureHeight));
         for (let x = 0; x < textureWidth; x++) {
             const sourceX = Math.min(columns - 1, Math.floor(x * columns / textureWidth));
-            const value = Number(values[sourceY * columns + sourceX]);
-            const [red, green, blue] = warmColor(value);
+            const outputValue = outputValues[sourceY * columns + sourceX];
+            const normalizedValue =
+                Number.isFinite(outputValue) && maxValue > minValue
+                    ? (outputValue - minValue) / (maxValue - minValue)
+                    : 0.5;
+            const [red, green, blue] = warmColor(normalizedValue);
             const pixelIndex = (y * textureWidth + x) * 4;
 
             pixels[pixelIndex] = Math.round(red);
@@ -114,31 +163,31 @@ export function addOutputHeatmap(layerMesh, layer) {
     const texture = new THREE.DataTexture(pixels, textureWidth, textureHeight, THREE.RGBAFormat);
     texture.magFilter = THREE.NearestFilter;
     texture.minFilter = THREE.NearestFilter;
+    texture.flipY = true;
+    texture.colorSpace = THREE.SRGBColorSpace;
     texture.needsUpdate = true;
 
-    const cubeGeometry = layerMesh.geometry.parameters;
-    const planeGeometry = new THREE.PlaneGeometry(cubeGeometry.width, cubeGeometry.height);
+    const planeWidth = Math.min(columns, 224);
+    const planeHeight = Math.min(rows, 224);
+    const planeGeometry = new THREE.PlaneGeometry(planeWidth, planeHeight);
     const material = new THREE.MeshBasicMaterial({
         map: texture,
-        transparent: true,
-        opacity: 0.9,
         side: THREE.DoubleSide,
-        depthWrite: false,
     });
 
-    // Draw on both Z faces so the heatmap is visible from either side.
-    const frontHeatmap = new THREE.Mesh(planeGeometry, material);
-    frontHeatmap.position.z = -cubeGeometry.depth / 2 - 0.05;
-    frontHeatmap.renderOrder = 1;
-    frontHeatmap.userData.outputHeatmapTexture = texture;
-    frontHeatmap.userData.outputHeatmapGeometry = planeGeometry;
-    frontHeatmap.userData.outputHeatmapMaterial = material;
-    layerMesh.add(frontHeatmap);
+    const heatmap = new THREE.Mesh(planeGeometry, material);
+    const layerBounds = new THREE.Box3().setFromObject(layerMesh);
+    heatmap.position.z = layerBounds.max.z + 0.1;
+    heatmap.renderOrder = 1;
+    heatmap.userData = {
+        ...layerMesh.userData,
+        name: `${layerMesh.userData.name || layer.layer_name} Output Heatmap`,
+        outputHeatmapTexture: texture,
+        outputHeatmapGeometry: planeGeometry,
+        outputHeatmapMaterial: material,
+    };
 
-    const backHeatmap = new THREE.Mesh(planeGeometry, material);
-    backHeatmap.position.z = cubeGeometry.depth / 2 + 0.05;
-    backHeatmap.renderOrder = 1;
-    layerMesh.add(backHeatmap);
+    return heatmap;
 }
 
 // Creates the wireframe box used as a sliding window indicator.
