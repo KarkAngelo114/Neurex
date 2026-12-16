@@ -299,7 +299,7 @@ declare module 'neurex' {
      */
     export interface outputlayerDelta_obj_confg {
         /** loss function to use. Loss function modules are under the `losses` namesapce.*/
-        loss: () => loss_func_returned_args;
+        loss: () => loss_func_returned_obj;
         /** Float32Array predicted vector values */
         predictions: Float32Array,
         /** actuals target values (labels) */
@@ -1137,7 +1137,12 @@ declare module 'neurex' {
          * @async
          * @returns {{ dataset: Float32Array[], labels: number[][] }}
          */
-        export function mnist_digits(): { dataset: Float32Array[], labels: number[][]};
+        export async function mnist_digits(): { dataset: Float32Array[], labels: number[][]};
+
+        /**
+         * Fetches the housing dataset in a from JSON.
+         */
+        export async function HousingDataset(): {dataset: Object}
     }
 
     export interface creationOptions {
@@ -1240,6 +1245,12 @@ declare module 'neurex' {
          * @function
          */
         export function MeanSquaredError(): loss_func_returned_obj;
+
+        /**
+         *  is the average of the absolute differences between actual values and predicted values. It measures how far off predictions are on average, using the exact same units as your target data.
+         * @function
+         */
+        export function MeanAbsoluteError(): loss_func_returned_obj;
     }
 
     /** 

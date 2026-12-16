@@ -17,11 +17,11 @@ const { lossVisualizer } = require('./applications/visualizer/lossVisualizer');
 const { lossLandscapeVisualizer } = require('./applications/visualizer/lossLandscapeVisualizer');
 const { modelVisualizer } = require('./applications/visualizer/modelVisualizer');
 const { clipGradient } = require('./normalizers');
-const { mnist_digits } = require('./applications/datasets');
+const { mnist_digits, HousingDataset } = require('./applications/datasets');
 const { createTensorBuffer } = require('./utils/utils');
 const { setComputeBackend, OpenCLFindDedicatedDevice } = require('./gpu/modeSelector');
 const { LiteVGGNet } = require('./applications/models');
-const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy, MeanSquaredError, BinaryCrossEntropy } = require('./loss_functions/pluggable_loss');
+const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy, MeanSquaredError, BinaryCrossEntropy, MeanAbsoluteError } = require('./loss_functions/pluggable_loss');
 const { init } = require('./core/bindings/entry');
 const exportToOnnx = require('./core/exporters/onnx/onnx-exporter');
 const { exportToJSON } = require('./core/exporters/toJson');
@@ -38,6 +38,7 @@ module.exports= {
         CategoricalCrossEntropy,
         MeanSquaredError,
         BinaryCrossEntropy,
+        MeanAbsoluteError
     },
     applications: {
         models: {
@@ -100,7 +101,8 @@ module.exports= {
         jaccard
     },
     datasets: {
-        mnist_digits
+        mnist_digits,
+        HousingDataset
     },
     tensors: {
         createTensorBuffer

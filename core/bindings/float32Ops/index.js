@@ -723,6 +723,7 @@ const mse = (predictions, actuals) => {
 const mae = (predictions, actuals) => {
     let occurrence = predictions.length;
     let sum = 0;
+    
     for (let i = 0; i < occurrence; i++) {
         sum += Math.abs(predictions[i] - actuals[i]);
     }

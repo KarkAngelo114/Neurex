@@ -1,4 +1,4 @@
-const {sparse_categorical_cross_entropy, element_wise_sub, mse, element_wise_mul, drelu, dsigmoid, dtanh, dlinear, dsoftmax} = require('../core/bindings/entry');
+const {sparse_categorical_cross_entropy, element_wise_sub, mse, element_wise_mul, drelu, dsigmoid, dtanh, dlinear, dsoftmax, mae, softmax} = require('../core/bindings/entry');
 const { categorical_cross_entropy } = require('../core/bindings');
 const errFlags = require("../err_flags");
 const { createTensorBuffer } = require('../utils/utils');
@@ -192,9 +192,65 @@ const MeanSquaredError = () => {
     }
 }
 
+const MeanAbsoluteError = () => {
+    return {
+        name: "MAE",
+        run: (data) => {
+            const pred = data.predictions;
+            const acts = data.actuals;
+            const activationFunc = data.activationFunc;
+            const modelID = data?.modelID || UUID.randomUUID();
+            const zs = data.zs;
+            let output = new Float32Array(pred.length);
+
+            if (pred.length != acts.length) {
+                console.error(`[ERROR] Array size of ${pred.length} is not compatible with array size of ${acts.length}. When using MAE, ensure buffer sizes of target values match what your model is expected to produce. `);
+                throw new Error(errFlags.SHAPE_ERR)
+            }
+
+
+            const derivatives = {
+                "relu": drelu,
+                "sigmoid": dsigmoid,
+                "tanh": dtanh,
+                "linear":dlinear,
+            }
+
+            const loss = mae(pred, acts);
+
+            //first: (pred[i] - act[i])
+            const partial = element_wise_sub(pred, acts, modelID, "mae-partial-vector");
+            const activation = (activationFunc || "linear").toLowerCase();
+            const upstream = new Float32Array(partial.length);
+
+            // d(MAE)/d(pred[i]) = sign(pred[i] - actual[i]) / N.
+            for (let i = 0; i < partial.length; i++) {
+                upstream[i] = (partial[i] === 0 ? 0 : Math.sign(partial[i])) / pred.length;
+            }
+
+            if (activation === "softmax") {
+                // dsoftmax applies the softmax Jacobian to this upstream gradient.
+                output = dsoftmax(pred, upstream);
+            } else {
+                const derivative = derivatives[activation](zs, modelID, "mae-derivative");
+                for (let i = 0; i < derivative.length; i++) {
+                    output[i] = upstream[i] * derivative[i];
+                }
+            }
+
+            return {
+                output: output,
+                loss: loss
+            }
+
+        }
+    }
+}
+
 module.exports = {
     SparseCategoricalCrossEntropy,
     CategoricalCrossEntropy,
     BinaryCrossEntropy,
     MeanSquaredError,
+    MeanAbsoluteError,
 }
