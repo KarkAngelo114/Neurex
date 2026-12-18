@@ -48,6 +48,7 @@ const feedforward = (data) => {
     let {output, maxIndices} = MaxPool(input, poolsize, inputShape, outputShape, strides, modelID, layerID);
 
     layerData.cache = {
+        input: input,
         layer_output: output,
         indices: maxIndices
     };

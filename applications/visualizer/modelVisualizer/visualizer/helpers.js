@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
+import {
+    HEATMAP_LAYER_CLEARANCE,
+    LAYER_GAP_PER_SIZE_UNIT,
+    MAX_LAYER_GAP_CLEARANCE,
+} from "./constants.js";
 
 const fontLoader = new FontLoader();
 const reshapeFont = fontLoader.loadAsync(
@@ -14,7 +19,8 @@ export function allocateZ(state, depth = 0) {
     else state.currentZ = depth / 2;
 
     const centerZ = state.currentZ;
-    const footprintClearance = Math.min((state.currentFootprint || 0) * 0.08, 24);
+    const footprintClearance = Math.min((state.currentFootprint || 0) * LAYER_GAP_PER_SIZE_UNIT, MAX_LAYER_GAP_CLEARANCE);
+
     state.currentZ += depth / 2 + state.baseGap + footprintClearance;
     return centerZ;
 }
@@ -69,13 +75,11 @@ function warmColor(value) {
     ];
 }
 
-// Adds a shape-aware output plane just beyond the layer's output side.
-export function addOutputHeatmap(layerMesh, layer) {
-    const output = layer.cache?.layer_output;
-    if (!output || typeof output.length !== "number" || output.length === 0) return;
+// Adds a shape-aware input or output plane beside the layer.
+export function addHeatmap(layerMesh, layer, values, kind) {
+    if (!values || typeof values.length !== "number" || values.length === 0) return;
 
-    const values = output;
-    let dimensions = layer.outputShape;
+    let dimensions = kind === "input" ? layer.inputShape : layer.outputShape;
     const shapeIsValid =
         Array.isArray(dimensions) &&
         dimensions.length > 0 &&
@@ -110,7 +114,7 @@ export function addOutputHeatmap(layerMesh, layer) {
         columns = dimensions[0] || 1;
     }
 
-    const outputValues = new Float32Array(rows * columns);
+    const heatmapValues = new Float32Array(rows * columns);
     let minValue = Infinity;
     let maxValue = -Infinity;
 
@@ -129,7 +133,7 @@ export function addOutputHeatmap(layerMesh, layer) {
             }
 
             const value = count > 0 ? sum / count : NaN;
-            outputValues[y * columns + x] = value;
+            heatmapValues[y * columns + x] = value;
             if (Number.isFinite(value)) {
                 minValue = Math.min(minValue, value);
                 maxValue = Math.max(maxValue, value);
@@ -144,11 +148,12 @@ export function addOutputHeatmap(layerMesh, layer) {
     for (let y = 0; y < textureHeight; y++) {
         const sourceY = Math.min(rows - 1, Math.floor(y * rows / textureHeight));
         for (let x = 0; x < textureWidth; x++) {
-            const sourceX = Math.min(columns - 1, Math.floor(x * columns / textureWidth));
-            const outputValue = outputValues[sourceY * columns + sourceX];
+            const mappedX = Math.min(columns - 1, Math.floor(x * columns / textureWidth));
+            const sourceX = columns - 1 - mappedX;
+            const heatmapValue = heatmapValues[sourceY * columns + sourceX];
             const normalizedValue =
-                Number.isFinite(outputValue) && maxValue > minValue
-                    ? (outputValue - minValue) / (maxValue - minValue)
+                Number.isFinite(heatmapValue) && maxValue > minValue
+                    ? (heatmapValue - minValue) / (maxValue - minValue)
                     : 0.5;
             const [red, green, blue] = warmColor(normalizedValue);
             const pixelIndex = (y * textureWidth + x) * 4;
@@ -177,14 +182,16 @@ export function addOutputHeatmap(layerMesh, layer) {
 
     const heatmap = new THREE.Mesh(planeGeometry, material);
     const layerBounds = new THREE.Box3().setFromObject(layerMesh);
-    heatmap.position.z = layerBounds.max.z + 0.1;
+    heatmap.position.z = kind === "input"
+        ? layerBounds.min.z - HEATMAP_LAYER_CLEARANCE
+        : layerBounds.max.z + HEATMAP_LAYER_CLEARANCE;
     heatmap.renderOrder = 1;
     heatmap.userData = {
         ...layerMesh.userData,
-        name: `${layerMesh.userData.name || layer.layer_name} Output Heatmap`,
-        outputHeatmapTexture: texture,
-        outputHeatmapGeometry: planeGeometry,
-        outputHeatmapMaterial: material,
+        name: `${layerMesh.userData.name || layer.layer_name} ${kind === "input" ? "Input" : "Output"} Heatmap`,
+        heatmapTexture: texture,
+        heatmapGeometry: planeGeometry,
+        heatmapMaterial: material,
     };
 
     return heatmap;

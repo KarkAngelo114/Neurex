@@ -32,7 +32,7 @@ function renderCurrentModel() {
         modelGroup: sceneController.modelGroup,
         gridHelper: sceneController.gridHelper,
         controls: sceneController.controls,
-        enableOutputLayerAsHeatMap: isHeatmapEnabled
+        enableHeatmaps: isHeatmapEnabled
     });
 
     animatedLayers = result.animatedLayers;

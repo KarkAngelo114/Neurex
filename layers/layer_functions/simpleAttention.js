@@ -58,7 +58,7 @@ const feedforward = (data) => {
     const {X, Q, K, V, S, output} = CoreSimpleAttention(input, weights, biases, embedDim, seqLen, dkRoot, useCausalMasking, modelID, layerID);
 
     layerData.cache = {
-        X: X,
+        input: X,
         Q: Q, 
         K: K, 
         V: V,

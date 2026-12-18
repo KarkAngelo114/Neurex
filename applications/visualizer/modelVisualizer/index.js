@@ -36,11 +36,17 @@ const modelVisualizer = (port = 7003) => {
                 layers: modelData.layers.map((layer) => {
                     const { cache, ...layerProperties } = layer;
                     const serializedLayer = JSON.parse(JSON.stringify(layerProperties));
+                    const input = cache?.input;
                     const output = cache?.layer_output;
 
                     return {
                         ...serializedLayer,
-                        cache: output == null ? undefined : { layer_output: Array.from(output) },
+                        cache: input == null && output == null
+                            ? undefined
+                            : {
+                                input: input == null ? undefined : Array.from(input),
+                                layer_output: output == null ? undefined : Array.from(output),
+                            },
                         weights: layer.weights ? Array.from(layer.weights) : undefined,
                         biases: layer.biases ? Array.from(layer.biases) : undefined,
                     };

@@ -62,7 +62,7 @@ const feedforward = (data) => {
     const {Q, K, V, mhaOutput, S_perHead, finalOutput} = CoreMultiHeadAttention(input, weights, biases,  embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking, modelID, layerID);
 
     layerData.cache = {
-        X: input,
+        input: input,
         Q: Q, 
         K: K, 
         V: V,
@@ -91,7 +91,7 @@ const applyDerivativeAndComputeGradients = (data) => {
     const modelID = data.modelID;
     const incoming_delta = data.delta;
     const layerID = layerData.layerID;
-    const layerInput = layerData.cache.X;
+    const layerInput = layerData.cache.input;
     
 
     const {cache, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking, weights} = layerData;

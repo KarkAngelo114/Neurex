@@ -16,7 +16,7 @@ export const COLORS = {
     attention: 0x6b6d6e,
     attentionOutline: 0xf7fbfc,
     layerNorm: 0x8df78f,
-    residual: 0x4a7c59, // mossy green for residual connections
+    residual: 0x4a7c59,
     slidingWindow: 0xffffff,
     positionalInnerWindow: 0xffe066,
 };
@@ -38,5 +38,11 @@ export const LAYER_LIST_COLORS = {
     "Connected Layer": "#FF3300",
 };
 
-export const BASE_GAP = 15;
+// Layout spacing is measured along the model's Z axis.
+export const BASE_GAP = 18;
+// Increases separation as layer input/output shapes (and their visuals) get larger.
+export const LAYER_GAP_PER_SIZE_UNIT = 0.5;
+export const MAX_LAYER_GAP_CLEARANCE = 36;
+// Keeps each heatmap plane visibly detached from the layer face.
+export const HEATMAP_LAYER_CLEARANCE = 10;
 export const DEFAULT_LAYER_COLOR = "#FF3300";
