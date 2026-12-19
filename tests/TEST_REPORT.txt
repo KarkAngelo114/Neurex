@@ -275,3 +275,38 @@ Command: node --check applications/models/index.js; node --check core/core.js;
          node --check tests/applications/applications.test.js;
          node --check tests/core/neurex.test.js
 Result: all syntax checks passed.
+
+FOLLOW-UP VALIDATION (2026-12-19)
+---------------------------------
+Finding: buildWord2Id() prepended <PAD> and <UNK> even when buildVocab()
+already included them, allowing duplicate entries to overwrite their reserved
+IDs.
+Fix: deduplicate vocabulary entries after prepending the special tokens, which
+keeps <PAD> at 0 and <UNK> at 1 for both regular tokenization levels.
+
+Command: npm test -- --runInBand tests/preprocessor/tokenizer.test.js
+Result: passed; 1 suite and 13 tests.
+
+Command: npm run build
+         node -e ... (verify word-level and sub-word-level special IDs)
+         node -e ... (verify the generated UMD bundle)
+Result: runtime bundles built successfully; source and UMD checks returned
+<PAD> = 0 and <UNK> = 1.
+
+FOLLOW-UP VALIDATION (2026-12-19, PAD encoding)
+----------------------------------------------
+Finding: Encode() lowercased literal special tokens, causing "<PAD>" to be
+encoded as <UNK>. Generated padding also always used ID 0, even when a
+provided word2id assigned <PAD> another ID. Node buildWord2Id() additionally
+allowed a duplicate <PAD> entry to overwrite the reserved ID.
+Fix: canonicalize reserved tokens during Encode(), use the vocabulary's
+<PAD> ID for generated padding, and deduplicate special tokens in Node's
+buildWord2Id(). Applied the encoder fix to both Node and runtime tokenizers.
+
+Command: npm test -- --runInBand --runTestsByPath tests/preprocessor/tokenizer.test.js
+Result: passed; 1 suite and 15 tests.
+
+Command: npm run build (in neurex-runtime)
+         Node assertions for duplicate specials, word/sub-word <PAD> input,
+         and custom <PAD> IDs in both tokenizer implementations
+Result: runtime bundles built successfully; all source assertions passed.

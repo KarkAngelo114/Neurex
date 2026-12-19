@@ -47,20 +47,21 @@ function splitBySyllables(sentence) {
 }
 
 const buildVocab = (sentences, tokenization_level = "word-level") => {
+    const SPECIAL_TOKENS = ["<PAD>", "<UNK>"];
 
     if (tokenization_level.toLowerCase() === "word-level") {
         const data = Array.isArray(sentences)
             ? sentences
             : [sentences];
 
-        return ["<PAD>", "<UNK>", ...new Set(data.flatMap(tokenize))];
+        return [...SPECIAL_TOKENS, ...new Set(data.flatMap(tokenize))];
     }
     else if (tokenization_level.toLowerCase() === "sub-word-level") {
         const data = Array.isArray(sentences)
             ? sentences
             : [sentences];
 
-        return ["<PAD>", "<UNK>", ...new Set(data.flatMap(splitBySyllables))];
+        return [...SPECIAL_TOKENS, ...new Set(data.flatMap(splitBySyllables))];
     }
     else {
         console.error("[ERROR] Unknown tokenization strategy: ",tokenization_level);
@@ -72,25 +73,30 @@ const buildVocab = (sentences, tokenization_level = "word-level") => {
 const buildWord2Id = (vocab) => {
     const SPECIAL_TOKENS = ["<PAD>", "<UNK>"];
     return Object.fromEntries(
-        [...SPECIAL_TOKENS, ...vocab].map((word, i) => [word, i])
+        [...new Set([...SPECIAL_TOKENS, ...vocab])].map((word, i) => [word, i])
     );
 };
 
 // Encode now just uses the pre-built word2id
 const Encode = (sentence, word2id, options) => {
-    // Accept either an options object or a plain number for `max_length`.
     const encodeOptions = typeof options === "number" ? { max_length: options } : (options || {});
     const max_length = encodeOptions.max_length || 10;
     const padding_position = encodeOptions.padding_position || "right"; // default is right
     const tokenization_level = encodeOptions.tokenization_level || "word-level"
+    const padId = word2id["<PAD>"] ?? 0;
+    const getTokenId = (token) => {
+        const specialToken = token.toUpperCase();
+        const vocabToken = BPE_SPECIAL_TOKENS.includes(specialToken) ? specialToken : token;
+        return word2id[vocabToken] ?? word2id["<UNK>"];
+    };
 
     let token_array;
 
     if (tokenization_level.toLowerCase() === "word-level") {
-        token_array = tokenize(sentence).map(word => word2id[word] ?? word2id["<UNK>"]);
+        token_array = tokenize(sentence).map(getTokenId);
     }
     else if (tokenization_level.toLowerCase() === "sub-word-level") {
-        token_array = splitBySyllables(sentence).map(word => word2id[word] ?? word2id["<UNK>"]);
+        token_array = splitBySyllables(sentence).map(getTokenId);
     }
     else {
         console.error("[ERROR] Unknown tokenization strategy: ",tokenization_level);
@@ -102,7 +108,7 @@ const Encode = (sentence, word2id, options) => {
     // this block ensures to pad the input if it's less than the given max length
     if (token_array.length < max_length) {
         const needed_length = max_length - token_array.length;
-        const pad = new Array(needed_length).fill(0);
+        const pad = new Array(needed_length).fill(padId);
 
         if (padding_position.toLowerCase() === "left") {
             token_array = [...pad, ...token_array];

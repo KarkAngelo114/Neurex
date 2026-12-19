@@ -36,19 +36,32 @@ describe('buildVocab()', () => {
         // sentence is padded to 10 tokens before the vocabulary is built.
         // Characterized here; logged in TEST_REPORT.txt.
         expect(buildVocab(['hello world', 'world of code']))
-            .toEqual(['hello', 'world', 'of', 'code', '<NONE>']);
+            .toEqual(['<PAD>', '<UNK>', 'hello', 'world', 'of', 'code', '<NONE>']);
     });
 
     test('accepts a single sentence', () => {
-        expect(buildVocab('one two two')).toEqual(['one', 'two']);
+        expect(buildVocab('one two two')).toEqual(['<PAD>', '<UNK>', 'one', 'two']);
     });
 });
 
 describe('buildWord2Id()', () => {
     test('reserves <PAD> and <UNK> before assigning token IDs', () => {
-        const word2id = buildWord2Id(['hello', 'world']);
+        const vocab = buildVocab('hello world');
+        const word2id = buildWord2Id(vocab);
 
         expect(word2id).toEqual({ '<PAD>': 0, '<UNK>': 1, hello: 2, world: 3 });
+    });
+
+    test('keeps special token IDs when the vocabulary already contains them', () => {
+        const word2id = buildWord2Id(['<PAD>', '<UNK>', 'hello']);
+
+        expect(word2id).toEqual({ '<PAD>': 0, '<UNK>': 1, hello: 2 });
+    });
+
+    test('keeps special token IDs when they appear again later in the vocabulary', () => {
+        const word2id = buildWord2Id(['hello', '<PAD>', '<UNK>']);
+
+        expect(word2id).toEqual({ '<PAD>': 0, '<UNK>': 1, hello: 2 });
     });
 });
 
@@ -65,6 +78,16 @@ describe('Encode()', () => {
 
     test('truncates sequences longer than max_length', () => {
         expect(Encode('hello world hello', word2id, 2)).toEqual([2, 3]);
+    });
+
+    test('uses the vocabulary <PAD> ID for tokens and generated padding', () => {
+        const customWord2Id = { '<PAD>': 3, '<UNK>': 1 };
+
+        expect(Encode('<PAD>', customWord2Id, 2)).toEqual([3, 3]);
+        expect(Encode('<PAD>', customWord2Id, {
+            max_length: 2,
+            tokenization_level: 'sub-word-level'
+        })).toEqual([3, 3]);
     });
 });
 
