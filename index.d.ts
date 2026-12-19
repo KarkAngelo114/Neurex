@@ -742,7 +742,7 @@ declare module 'neurex' {
         /** The length of the encoded token containing token IDs. */
         max_length: number;
         /** side where `<PAD>` tokens are added when the input is shorter than `maxLength`. Defaults to `"right" */
-        paddint_position?: "left" | "rigt"
+        paddint_position?: "left" | "right"
 
     }
 
