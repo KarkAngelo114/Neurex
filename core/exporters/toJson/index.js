@@ -3,7 +3,13 @@ const path = require('path');
 const errFlags = require('../../../err_flags');
 const { green, reset } = require('../../../color-code');
 
-const exportToJSON = async (model_config, filename = filename = `Model_${new Date().toISOString().replace(/[:.]/g, '-')}`, miscellaneous = null) => {
+const exportToJSON = async (model_config, filename = `Model_${new Date().toISOString().replace(/[:.]/g, '-')}`, miscellaneous = null) => {
+
+    if (typeof model_config !== "object") {
+        console.error('[ERROR] `model_config` is not a type of valid `object`');
+        throw new Error(errFlags.VALUE_TYPE_ERR);
+    }
+
     if (!model_config) {
         console.log(`[ERROR] failed to export. Expects model config, receives none.`);
         throw new Error(errFlags.ERR_MODEL_EXPORT);
