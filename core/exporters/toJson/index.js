@@ -59,6 +59,10 @@ const exportToJSON = async (model_config, filename = `Model_${new Date().toISOSt
     
     const output = {
         num_layers: model.length,
+        input_shape: model_config?.input_shape || null,
+        output_shape: model_config.output_shape || null,
+        input_size: model_config?.input_size || null,
+        output_size: model_config?.output_size || null,
         layers: layers,
         weights: weights,
         biases: biases,
