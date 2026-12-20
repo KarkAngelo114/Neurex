@@ -247,6 +247,7 @@ class Layers {
                 strides: strides,
                 shapeType: "spatial",
                 isParametric: false,
+                useBias: false,
                 initParams: (size, shape, layer_data) => maxpool.initParams(size, shape, layer_data),
                 feedforward: (data) => maxpool.feedforward(data),
                 projectDeltaBackward: (data) => data.delta, // pass through

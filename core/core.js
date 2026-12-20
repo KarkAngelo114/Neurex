@@ -1167,15 +1167,28 @@ class Neurex {
         let learning_rate = options?.learning_rate ?? this.learning_rate;
 
         for (const layer_data_obj of this.layers) {
+
             if (!(layer_data_obj.weights instanceof Float32Array)) continue;
+
             if (layer_data_obj.freezeWeights) continue;
 
             const layerID = layer_data_obj.layerID;
             
             if (this.gradient_normalizers.length > 0) {
                 for (const normalizer of this.gradient_normalizers) {
-                    layer_data_obj.weightGrads = normalizer(layer_data_obj.weightGrads);
-                    layer_data_obj.biasGrads = normalizer(layer_data_obj.biasGrads);
+                    const wg = layer_data_obj.weightGrads;
+                    const bg = layer_data_obj.biasGrads;
+
+                    const {weightGrads, biasGrads} = normalizer({
+                        weightGrads: wg,
+                        biasGrads: bg,
+                        modelID: this.modelID,
+                        layerID: layer_data_obj?.layerID,
+                        useBias: layer_data_obj.useBias,
+                    });
+
+                    layer_data_obj.weightGrads = weightGrads;
+                    layer_data_obj.biasGrads = biasGrads;
                 }
             }
 

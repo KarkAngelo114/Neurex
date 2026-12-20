@@ -702,17 +702,23 @@ const recurrentBackward = (
     layerID
 );
 
+
 /**
- * @param {Float32Array} grads 
+ * 
+ * @param {Float32Array} weightGrads 
+ * @param {Float32Array} biasGrads 
  * @param {Number} threshold 
- * @param {String} modelID model ID
- * @param {String} layerID layerID
- * @returns {Float32Array}
+ * @param {Boolean} useBias 
+ * @param {String} modelID 
+ * @param {String} layerID 
+ * @returns {{weightGrads: Float32Array, biasGrads: Float32Array}}
  */
-const gradientClipping = (grads, threshold, modelID, layerID) => functions.gradientClipping(
-    grads, 
+const gradientClipping = (weightGrads, biasGrads, threshold, useBias, modelID, layerID) => functions.gradientClipping(
+    weightGrads,
+    biasGrads,
     threshold,
-    modelID, 
+    useBias,
+    modelID,
     layerID
 );
 

@@ -329,7 +329,7 @@ const scale = (input, scalingValue) => {
     return output;
 }
 
-const gradientClipping = (grads, threshold) => {
+const gradientClipping_old = (grads, threshold) => {
     let norm = 0;
     
     for (let i = 0; i < grads.length; i++) {
@@ -345,6 +345,44 @@ const gradientClipping = (grads, threshold) => {
     }
 
     return grads;
+}
+
+const gradientClipping = (weightGrads, biasGrads, threshold, useBias) => {
+    let weightGrads_norm = 0;
+    let biasGrads_norm = 0;
+    
+    for (let i = 0; i < weightGrads.length; i++) {
+        weightGrads_norm += weightGrads[i] * weightGrads[i];
+    }
+
+    weightGrads_norm = Math.sqrt(weightGrads_norm);
+   
+    if (weightGrads_norm > threshold) {
+        let scalingValue = threshold / weightGrads_norm;
+        for (let i = 0; i < weightGrads.length; i++) {
+            weightGrads[i] *= scalingValue;
+        }
+    }
+
+    if (useBias) {
+        for (let i = 0; i < biasGrads.length; i++) {
+            biasGrads_norm += biasGrads[i] * biasGrads[i];
+        }
+
+        biasGrads_norm = Math.sqrt(biasGrads_norm);
+
+        if (biasGrads_norm > threshold) {
+            let scalingValue = threshold / biasGrads_norm;
+            for (let i = 0; i < biasGrads.length; i++) {
+                biasGrads[i] *= scalingValue;
+            }
+        }
+    }
+
+    return {
+        weightGrads: weightGrads,
+        biasGrads: biasGrads
+    };
 }
 
 const SGD = (weights, weightGrads, weightVelocity, biases, biasGrads, biasVelocity, lr, momentum = 0.9, batchSize = 1, useBias = true) => {
