@@ -1546,6 +1546,9 @@ const CoreMultiHeadAttention = (input, weights, biases, embedDim, seqLen, numHea
             const rowScores = dotProduct(Qrow, transpose_K_h, headDim, seqLen);
             scores.set(rowScores, t * seqLen);
         }
+        
+        // scale scores
+        const scaledVals = scale(scores, dkRoot);
 
         if (useCausalMasking) {
             for (let i = 0; i < seqLen; i++) {
@@ -1554,10 +1557,7 @@ const CoreMultiHeadAttention = (input, weights, biases, embedDim, seqLen, numHea
                 }
             }
         }
-    
-        // scale scores
-        const scaledVals = scale(scores, dkRoot);
-
+        
         // apply softmax to scaled scores
         const softmaxOutput = new Float32Array(seqLen * seqLen);
         for (let t = 0; t < seqLen; t++) {

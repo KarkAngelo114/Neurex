@@ -213,6 +213,7 @@ const concatenateFloat32Array = (chunks) => {
  */
 const unpackQKVO = (weights, biases, weightGrads, biasGrads, embeddingDim, includeOutputProjectionParameters = false) => {
     const matrixSize = embeddingDim * embeddingDim;
+    
     let Qw; // Q_weights
     let Kw; // K_weights
     let Vw; // V_weights
