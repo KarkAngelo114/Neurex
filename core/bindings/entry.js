@@ -886,7 +886,7 @@ const accumulate_element_wise_mul = (flat_arr_1, flat_arr_2, flat_arr_3) => {
  * @param {String} layerID layerID
  * @returns {{ X: Float32Array, Q: Float32Array, K: Float32Array, V: Float32Array, S: Float32Array, output: Float32Array}}
  */
-const CoreSimpleAttention = (input, weights, biases, embedDim, seqLen, dkRoot, useCausalMasking, modelID, layerID) => float32_Modules.CoreSimpleAttention(
+const CoreSimpleAttention = (input, weights, biases, embedDim, seqLen, dkRoot, useCausalMasking, modelID, layerID) => functions.CoreSimpleAttention(
     input, 
     weights,
     biases,
@@ -916,7 +916,7 @@ const CoreSimpleAttention = (input, weights, biases, embedDim, seqLen, dkRoot, u
  * @param {String} layerID layerID
  * @returns {{delta: Float32Array, weightGrads: Float32Array, biasGrads: Float32Array}}
  */
-const CoreSimpleAttentionBackward = (delta, weights, Q, K, V, S, weightGrads, biasGrads, activated_output, embedDim, seqLen, dkRoot, useCausalMasking,  modelID, layerID) => float32_Modules.CoreSimpleAttentionBackward(
+const CoreSimpleAttentionBackward = (delta, weights, Q, K, V, S, weightGrads, biasGrads, activated_output, embedDim, seqLen, dkRoot, useCausalMasking,  modelID, layerID) => functions.CoreSimpleAttentionBackward(
     delta, 
     Q, 
     K,
@@ -985,7 +985,7 @@ const CoreMultiHeadAttention = (input, weights, biases, embedDim, seqLen, numHea
  * @param {String} layerID 
  * @returns {{delta: Float32Array, weightGrads: Float32Array, biasGrads: Float32Array}}
  */
-const CoreMultiHeadAttentionBackward = (delta, weights, Q, K, V, S, mhaOutput, activatedOutput, weightGrads, biasGrads, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking = false,  modelID, layerID) => float32_Modules.CoreMultiHeadAttentionBackward(
+const CoreMultiHeadAttentionBackward = (delta, weights, Q, K, V, S, mhaOutput, activatedOutput, weightGrads, biasGrads, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking = false,  modelID, layerID) => functions.CoreMultiHeadAttentionBackward(
     delta,
     weights,
     Q,
