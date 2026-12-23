@@ -1433,7 +1433,7 @@ const accumulate_simple_attention_gradients = (dQ, dK, dV, activatedOutput, weig
     }
 }
 
-const CoreSimpleAttentionBackward = (incomingDelta, Q, K, V, storedS, weights, weight_grads, bias_grads, activated_output, embedDim, seqLen, dkRoot, useCausalMasking) => {
+const CoreSimpleAttentionBackward = (incomingDelta, Q, K, V, storedS, weights, weight_grads, bias_grads, layerInput, embedDim, seqLen, dkRoot, useCausalMasking) => {
     // just like in feedforward, we unpack the weights, but we pass "null" to the 2nd - 4th argument of the function because we only want the weights for QKV
     const {Q_weights, K_weights, V_weights} = unpackQKVO(weights, null, null, null, embedDim);
 
@@ -1502,7 +1502,7 @@ const CoreSimpleAttentionBackward = (incomingDelta, Q, K, V, storedS, weights, w
         }
     }
 
-    const {weightGrads, biasGrads} = accumulate_simple_attention_gradients(dQ, dK, dV, activated_output, weight_grads, bias_grads, embedDim, seqLen);
+    const {weightGrads, biasGrads} = accumulate_simple_attention_gradients(dQ, dK, dV, layerInput, weight_grads, bias_grads, embedDim, seqLen);
 
     return {
         delta: dX,
@@ -1546,6 +1546,9 @@ const CoreMultiHeadAttention = (input, weights, biases, embedDim, seqLen, numHea
             const rowScores = dotProduct(Qrow, transpose_K_h, headDim, seqLen);
             scores.set(rowScores, t * seqLen);
         }
+        
+        // scale scores
+        const scaledVals = scale(scores, dkRoot);
 
         if (useCausalMasking) {
             for (let i = 0; i < seqLen; i++) {
@@ -1554,10 +1557,7 @@ const CoreMultiHeadAttention = (input, weights, biases, embedDim, seqLen, numHea
                 }
             }
         }
-    
-        // scale scores
-        const scaledVals = scale(scores, dkRoot);
-
+        
         // apply softmax to scaled scores
         const softmaxOutput = new Float32Array(seqLen * seqLen);
         for (let t = 0; t < seqLen; t++) {
@@ -1640,7 +1640,7 @@ const accumulate_MHA_WeightsAndBiasGrads = (dQ, dK, dV, dMhaOutput, mhaOutput, a
 
 }
 
-const CoreMultiHeadAttentionBackward = (incomingDelta, weights, Q, K, V, S_perHead, mhaOutput, activated_output, weight_grads, bias_grads, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking) => {
+const CoreMultiHeadAttentionBackward = (incomingDelta, weights, Q, K, V, S_perHead, mhaOutput, layerInput, weight_grads, bias_grads, embedDim, seqLen, numHeads, headDim, dkRoot, useCausalMasking) => {
     const {Q_weights, K_weights, V_weights, O_weights} = unpackQKVO(weights, null, null, null, embedDim, true);
 
     // first we get the dMHAoutput by projecting the incoming delta to transposed O_weights
@@ -1742,7 +1742,7 @@ const CoreMultiHeadAttentionBackward = (incomingDelta, weights, Q, K, V, S_perHe
         };
     }
 
-    const {weightGrads, biasGrads} = accumulate_MHA_WeightsAndBiasGrads(dQ, dK, dV, dMhaOutput, mhaOutput, activated_output, weight_grads, bias_grads, embedDim, seqLen);
+    const {weightGrads, biasGrads} = accumulate_MHA_WeightsAndBiasGrads(dQ, dK, dV, dMhaOutput, mhaOutput, layerInput, weight_grads, bias_grads, embedDim, seqLen);
 
     return {
         delta: dX,
