@@ -1433,7 +1433,7 @@ const accumulate_simple_attention_gradients = (dQ, dK, dV, activatedOutput, weig
     }
 }
 
-const CoreSimpleAttentionBackward = (incomingDelta, Q, K, V, storedS, weights, weight_grads, bias_grads, activated_output, embedDim, seqLen, dkRoot, useCausalMasking) => {
+const CoreSimpleAttentionBackward = (incomingDelta, Q, K, V, storedS, weights, weight_grads, bias_grads, layerInput, embedDim, seqLen, dkRoot, useCausalMasking) => {
     // just like in feedforward, we unpack the weights, but we pass "null" to the 2nd - 4th argument of the function because we only want the weights for QKV
     const {Q_weights, K_weights, V_weights} = unpackQKVO(weights, null, null, null, embedDim);
 
@@ -1502,7 +1502,7 @@ const CoreSimpleAttentionBackward = (incomingDelta, Q, K, V, storedS, weights, w
         }
     }
 
-    const {weightGrads, biasGrads} = accumulate_simple_attention_gradients(dQ, dK, dV, activated_output, weight_grads, bias_grads, embedDim, seqLen);
+    const {weightGrads, biasGrads} = accumulate_simple_attention_gradients(dQ, dK, dV, layerInput, weight_grads, bias_grads, embedDim, seqLen);
 
     return {
         delta: dX,
