@@ -77,7 +77,7 @@ The `Layers` class acts as a factory for generating neural network layer configu
 | `sinusoidalEncoding` | `sinusoidalEncoding()` | Adds sinusoidal positional encoding to sequence data. | `layer.sinusoidalEncoding()` |
 | `residualStart` | `residualStart()` | Starts a residual connection by caching the layer input. | `layer.residualStart()` |
 | `residualEnd` | `residualEnd()` | Ends a residual connection by adding its cached input to the projected output. | `layer.residualEnd()` |
-| `positionalDense` | `positionalDense(units?: number, activation?: string, useBias?: boolean)` | Applies the same dense transformation independently to the feature vector at every time step. | `layer.positionalDense(32, 'relu')` |
+| `positionalDense` | `positionalDense(units?: number, activation?: string, return_sequence?: boolean, useBias?: boolean)` | Applies the same dense transformation independently to the feature vector at every time step. | `layer.positionalDense(32, 'relu')` |
 
 For more info about layers, check the official [documentation](https://neurex-documentation.vercel.app/javascript-nodejs#layers).
 

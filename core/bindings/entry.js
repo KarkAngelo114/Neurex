@@ -1016,9 +1016,10 @@ const CoreMultiHeadAttentionBackward = (delta, weights, Q, K, V, S, mhaOutput, a
  * @param {String} activationString 
  * @param {String} modelID 
  * @param {String} layerID 
+ * @param {Boolean} returnSequence whether to return every timestep or only the last one 
  * @returns {{activatedOutput: Float32Array, z_values: Float32Array}}
  */
-const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationString, modelID, layerID) => functions.positionalDenseForward(
+const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationString, modelID, layerID, returnSequence = true) => functions.positionalDenseForward(
     input, 
     weights,
     biases,
@@ -1026,7 +1027,8 @@ const positionalDenseForward = (input, weights, biases, weightShape, seqLen, act
     seqLen,
     activationString.toLowerCase(),
     modelID,
-    layerID
+    layerID,
+    returnSequence !== false
 );
 
 const positionalDenseBackward = (
@@ -1042,7 +1044,8 @@ const positionalDenseBackward = (
     activationString,
     deltaAlreadyIncludesActivationDerivative = false,
     modelID,
-    layerID
+    layerID,
+    returnSequence = true
 ) => functions.positionalDenseBackward(
     layerInput,
     layerOutput,
@@ -1056,7 +1059,8 @@ const positionalDenseBackward = (
     activationString.toLowerCase(),
     deltaAlreadyIncludesActivationDerivative,
     modelID,
-    layerID
+    layerID,
+    returnSequence !== false
 );
 
 /**

@@ -17,11 +17,14 @@ const initParams = (size, shape, layer_data) => {
     }    
     
     const weightShape = [featureSize, outputSize];
-    const updatedShape = [1, 1, outputSize, seqLen];
+    // return_sequence keeps every timestep; otherwise only the last timestep is emitted.
+    const return_sequence = layer_data.return_sequence ?? true;
+    const updatedShape = return_sequence ? [1, 1, outputSize, seqLen] : [1, 1, outputSize, 1];
+    const updatedSize = return_sequence ? outputSize * seqLen : outputSize;
     layer_data.seqLen = seqLen;
 
     return {
-        updatedSize: outputSize * seqLen,
+        updatedSize: updatedSize,
         updatedShape: updatedShape,
         weights: weights,
         biases: biases,
@@ -41,8 +44,9 @@ const feedforward = (data) => {
     const layerID = layerData.layerID;
     const seqLen = layerData.seqLen;
     const activation = layerData.activation_function.name;
+    const return_sequence = layerData.return_sequence ?? true;
 
-    const {activatedOutput, z_values} = positionalDenseForward(input, weights, biases, weightShape, seqLen, activation, modelID, layerID);
+    const {activatedOutput, z_values} = positionalDenseForward(input, weights, biases, weightShape, seqLen, activation, modelID, layerID, return_sequence);
 
     if (activatedOutput.some(v => Number.isNaN(v)) || z_values.some(v => Number.isNaN(v))) {
         console.error("NaN detected during feedforward in positional dense layer");
@@ -67,6 +71,7 @@ const projectDeltaBackward = (data) => data.delta;
 const applyDerivativeAndComputeGradients = (data) => {
     const { layerData } = data;
     const [, units] = layerData.weightShape;
+    const return_sequence = layerData.return_sequence ?? true;
     const weightGrads = layerData.weightGrads || createTensorBuffer(layerData.weightShape, { prefilledWith: "zeroes" }).data;
     const biasGrads = layerData.biasGrads || createTensorBuffer([units], { prefilledWith: "zeroes" }).data;
 
@@ -83,7 +88,8 @@ const applyDerivativeAndComputeGradients = (data) => {
         layerData.activation_function.name,
         data.deltaAlreadyIncludesActivationDerivative === true,
         data.modelID,
-        layerData.layerID
+        layerData.layerID,
+        return_sequence
     );
 
     if (delta.some(Number.isNaN)) {

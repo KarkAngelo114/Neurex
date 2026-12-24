@@ -663,10 +663,11 @@ declare module 'neurex' {
          * connected layer.
          * @param {Number} units output size per timestep. Default is `32`.
          * @param {String} activation_function specify the activation function for this layer (Available: sigmoid, relu, tanh, linear, softmax). Default is `relu`.
+         * @param {Boolean} return_sequence default value is `true`. If `false`, outputs only the final timestep's output vector. If `true`, outputs every timestep's output vector.
          * @param {Boolean} useBias when set to `false`, the layer will not use bias and will skip bias initialization. Default value is `true`.
          * @returns {Object} `positional dense` layer config
          */
-        positionalDense(units: number, activation_function: string, useBias: boolean): Object;
+        positionalDense(units: number, activation_function: string, return_sequence?: boolean, useBias?: boolean): Object;
     }
 
     /**

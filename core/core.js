@@ -1491,6 +1491,12 @@ class Neurex {
                 S = layer.return_sequence ? layer.maxSequenceLength : 1;
                 
             }
+            else if (layer.layer_name === "Positional Dense") {
+                H = 1;
+                W = 1;
+                D = layer.units;
+                S = (layer.return_sequence ?? true) ? (layer.seqLen || layer.maxSequenceLength || 1) : 1;
+            }
             else if (layer.layer_name === "Trans Convolution") {
                 const filters = layer.filters;
                 const [kernelHeight, kernelWidth] = layer.kernel_size;

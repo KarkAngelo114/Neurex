@@ -97,7 +97,7 @@ exports.vanillaRNN = (units_per_cell = 32, activation_function = "tanh") => {
 }
 
 
-exports.GPT_Block = (embedDim, seqLen, numHeads, autoReshape = true) => {
+exports.GPT_Block = (embedDim, seqLen, numHeads, autoReshape) => {
     if (
         !embedDim ||
         embedDim <= 0 ||
@@ -116,8 +116,8 @@ exports.GPT_Block = (embedDim, seqLen, numHeads, autoReshape = true) => {
         layer.layerNorm(),
 
         layer.residualStart(),
-        layer.positionalDense(embedDim * 4, 'relu', false),
-        layer.positionalDense(embedDim, 'linear', false),
+        layer.positionalDense(embedDim * 4, 'relu', true, false),
+        layer.positionalDense(embedDim, 'linear', true,  false),
         layer.residualEnd(),
         layer.layerNorm(),
     ];

@@ -1814,7 +1814,7 @@ const SinusoidalPositionalEncoding = (input, embeddingDim, sequenceLength) => {
 }
 
 
-const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationFunc) => {
+const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationFunc, _modelID, _layerID, returnSequence = true) => {
     // map activation function string to the activation functions above
     const activationFunction = {
         "relu": Relu,
@@ -1825,8 +1825,10 @@ const positionalDenseForward = (input, weights, biases, weightShape, seqLen, act
     }
     
     const [featureSize, units] = weightShape; // [featureSize, units]
-    const activatedOutput = new Float32Array(units * seqLen);
-    const z_values = new Float32Array(units * seqLen);
+    const returnSequenceEnabled = returnSequence !== false;
+    const outputLength = returnSequenceEnabled ? units * seqLen : units;
+    const activatedOutput = new Float32Array(outputLength);
+    const z_values = new Float32Array(outputLength);
 
     for (let t = 0; t < seqLen; t++) {
         const input_featureOffset = t * featureSize;
@@ -1836,10 +1838,12 @@ const positionalDenseForward = (input, weights, biases, weightShape, seqLen, act
 
         const output = activationFunction[activationFunc](z_t);
 
-        // write back to the final Buffer
-
-        z_values.set(z_t, t * units);
-        activatedOutput.set(output, t * units);
+        // when returnSequence is false only the last timestep is written out
+        const writeOffset = returnSequenceEnabled ? t * units : (t === seqLen - 1 ? 0 : -1);
+        if (writeOffset >= 0) {
+            z_values.set(z_t, writeOffset);
+            activatedOutput.set(output, writeOffset);
+        }
     }
 
     return {
@@ -1859,7 +1863,10 @@ const positionalDenseBackward = (
     weightShape,
     seqLen,
     activationString,
-    deltaAlreadyIncludesActivationDerivative = false
+    deltaAlreadyIncludesActivationDerivative = false,
+    _modelID,
+    _layerID,
+    returnSequence = true
 ) => {
     const activationDerivative = {
         "relu": DReLu,
@@ -1869,8 +1876,10 @@ const positionalDenseBackward = (
     };
     
     const [featureSize, units] = weightShape;
+    const returnSequenceEnabled = returnSequence !== false;
     const expectedInputSize = featureSize * seqLen;
-    const expectedOutputSize = units * seqLen;
+    // When only the last timestep is returned, the upstream delta and cached outputs have length `units`.
+    const expectedOutputSize = returnSequenceEnabled ? units * seqLen : units;
 
     if (
         !Number.isInteger(seqLen) ||
@@ -1899,10 +1908,13 @@ const positionalDenseBackward = (
     }
 
     const inputDelta = new Float32Array(expectedInputSize);
+    const steps = returnSequenceEnabled ? seqLen : 1;
 
-    for (let t = 0; t < seqLen; t++) {
+    for (let step = 0; step < steps; step++) {
+        const t = returnSequenceEnabled ? step : seqLen - 1;
         const inputOffset = t * featureSize;
-        const outputOffset = t * units;
+        // Cached/output buffers are trimmed when only the last timestep is returned.
+        const outputOffset = returnSequenceEnabled ? t * units : 0;
         const activationDelta = delta.subarray(outputOffset, outputOffset + units);
         let deltaZ = activationDelta;
 
