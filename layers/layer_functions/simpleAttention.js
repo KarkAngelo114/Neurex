@@ -55,14 +55,14 @@ const feedforward = (data) => {
 
     const { embedDim, dkRoot, seqLen, useCausalMasking } = layerData;
 
-    const {X, Q, K, V, S, output} = CoreSimpleAttention(input, weights, biases, embedDim, seqLen, dkRoot, useCausalMasking, modelID, layerID);
+    const {Q, K, V, S, output} = CoreSimpleAttention(input, weights, biases, embedDim, seqLen, dkRoot, useCausalMasking, modelID, layerID);
 
     layerData.cache = {
-        input: X,
-        Q: Q, 
-        K: K, 
-        V: V,
-        S: S,
+        input: input,
+        Q: Q || [], 
+        K: K || [], 
+        V: V || [],
+        S: S || [],
         layer_output: output
     };
 

@@ -1391,7 +1391,6 @@ const CoreSimpleAttention = (input, weights, biases, embedDim, seqLen, dkRoot, u
     }
 
     const output_object = {
-        X: input,
         Q: Q, 
         K: K, 
         V: V,

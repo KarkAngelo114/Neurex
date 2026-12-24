@@ -55,8 +55,8 @@ __kernel void recurrent_delta(
     const int units,
     const int hasUpperDelta,
     const int deltaIncludesDerivative,
-    const int upperDeltaOffset)
-{
+    const int upperDeltaOffset
+) {
     int j = get_global_id(0);
     if (j >= units) return;
 
@@ -115,8 +115,8 @@ __kernel void recurrent_hidden_gradient(
     const int units,
     const int recurrentWeightOffset,
     const int previousHiddenOffset,
-    const int hasPreviousHidden)
-{
+    const int hasPreviousHidden
+) {
     int i = get_global_id(0);
     if (i >= units) return;
 
