@@ -80,7 +80,7 @@ const buildWord2Id = (vocab) => {
 // Encode now just uses the pre-built word2id
 const Encode = (sentence, word2id, options) => {
     const encodeOptions = typeof options === "number" ? { max_length: options } : (options || {});
-    const max_length = encodeOptions.max_length || 10;
+    const max_length = encodeOptions?.max_length;
     const padding_position = encodeOptions.padding_position || "right"; // default is right
     const tokenization_level = encodeOptions.tokenization_level || "word-level"
     const padId = word2id["<PAD>"] ?? 0;
@@ -106,22 +106,25 @@ const Encode = (sentence, word2id, options) => {
     // sentences has different lengths, so we either pad (append 0s) or truncate the encoded input sentence
     
     // this block ensures to pad the input if it's less than the given max length
-    if (token_array.length < max_length) {
-        const needed_length = max_length - token_array.length;
-        const pad = new Array(needed_length).fill(padId);
+    if (max_length != undefined) {
+        if (token_array.length < max_length) {
+            const needed_length = max_length - token_array.length;
+            const pad = new Array(needed_length).fill(padId);
 
-        if (padding_position.toLowerCase() === "left") {
-            token_array = [...pad, ...token_array];
+            if (padding_position.toLowerCase() === "left") {
+                token_array = [...pad, ...token_array];
+            }
+            else {
+                token_array = [...token_array, ...pad];
+            }
+            
         }
-        else {
-            token_array = [...token_array, ...pad];
+        // this block is for truncating if the tokenize input is longer than the set maximumn length
+        else if (token_array.length > max_length) {
+            token_array.length = max_length;
         }
-        
     }
-    // this block is for truncating if the tokenize input is longer than the set maximumn length
-    else if (token_array.length > max_length) {
-        token_array.length = max_length;
-    }
+   
 
     return token_array;
 };
