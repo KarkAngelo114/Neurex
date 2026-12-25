@@ -1006,7 +1006,6 @@ class Neurex {
             init();
             this.hasInitializedNativeBindings = true;
         }
-        console.log(`${color.yellow}[INFO]${color.reset} Parameters for model ${color.yellow}${this.modelID}${color.reset} has been uploaded to global store.`);
 
         setGlobalParams(this.modelID, this.#getLayerParameters());
     }

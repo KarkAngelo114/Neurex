@@ -100,13 +100,8 @@ const applyDerivativeAndComputeGradients = (data) => {
         throw new Error(err_flags.NAN_ERR);
     }
 
-    if (weightGrads.some(v => Number.isNaN(v)) || biasGrads.some(v => Number.isNaN(v))) {
-        console.error("[ERROR] gradients has NaNs in Simple Attention layer after gradient accumulation");
-        throw new Error(err_flags.NAN_ERR);
-    }
-
-    layerData.weightGrads = weightGrads;
-    layerData.biasGrads = biasGrads;
+    layerData.weightGrads = weightGrads || weight_grads;
+    layerData.biasGrads = biasGrads || bias_grads;
 
     return delta;
 }

@@ -63,11 +63,11 @@ const feedforward = (data) => {
 
     layerData.cache = {
         input: input,
-        Q: Q, 
-        K: K, 
-        V: V,
-        mhaOutput: mhaOutput,
-        S_perHead: S_perHead,
+        Q: Q || [], 
+        K: K || [],  
+        V: V || [],
+        mhaOutput: mhaOutput || [],
+        S_perHead: S_perHead || [],
         layer_output: finalOutput
     };
 
