@@ -836,26 +836,27 @@ class Neurex {
                 let accuracy = 0;
                 let duration = "";
             
-                if (metrics && metrics.toLowerCase() === "accuracy") {
+                if (metrics) {
                     let epochPredictions = [];
                     for (let i = 0; i < trainX.length; i++) {
                         const { predictions } = this.feedforward(trainX[i]);
                         epochPredictions.push(new Float32Array(predictions));
                     }
 
-                    accuracy = this.#calculateClassificationAccuracy(
-                        epochPredictions,
-                        trainY,
-                        lossFunc.name,
-                        lossFunc.ignore_index
-                    );
+                    for (const metric of metrics) {
+                        // check if there's an invokable `run`, otherwise throw
+                        if (typeof metric?.run !== "function") {
+                            console.error('[ERROR] Metric function has no invokable "run()" function');
+                            throw new Error(errFlags.PLUGIN_ERR);
+                        }
 
-                    let accuracyColor = accuracy > 90 ? color.green :
-                                    accuracy > 85 ? color.lime :
-                                    accuracy >= 75 ? color.yellow :
-                                    accuracy >= 60 ? color.orange : color.red;
+                        // Pluggable metric modules must return an object after the `run` is invoked having the required value `asString` in its return object as a property
+                        const {asRawValue, asString} = metric.run(epochPredictions, trainY);
 
-                    logMessage += ` [Accuracy in Training]: ${accuracyColor} ${accuracy.toFixed(2)}% ${color.reset}`;
+                        accuracy = asRawValue;
+                        logMessage += asString;
+                    }
+
                 }
 
                 if (this.visualizers.length > 0) {
@@ -1402,9 +1403,7 @@ class Neurex {
             let predictedLabel;
             let actualLabel;
 
-            if (lossType === 'SparseCategoricalCrossEntropy' &&
-                ignoreIndex >= 0 &&
-                actuals[i][0] === ignoreIndex) {
+            if (lossType === 'SparseCategoricalCrossEntropy' && ignoreIndex >= 0 && actuals[i][0] === ignoreIndex) {
                 continue;
             }
 

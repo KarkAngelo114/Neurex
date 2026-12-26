@@ -279,7 +279,9 @@ declare module 'neurex' {
         /**  shuffles training data per epoch. Default value is `false`*/
         shuffle?: boolean,
         /** mini batch sizing */
-        batchSize?: number 
+        batchSize?: number,
+        /** accepts an array of functions of metrics module. Pluggable metric modules must return an object with invokable `run()` function property*/
+        metrics?: Function[]
     }
 
     export interface loss_func_returned_obj {
@@ -697,6 +699,26 @@ declare module 'neurex' {
         * @param {Boolean} showOutputs shows the misclassified outputs. You can disable it by passing a boolean value. Default is `true`
         */
         export function ClassificationMetrics(predictions: number[][], actuals: number[][], classificationType: string, labels: any[], showOutputs: Boolean): void;
+
+        /**
+         * `BinaryAccuracy` is a classification metric that measures how often predicted binary values match binary ground-truth labels (0 or 1), typically by thresholding predictions at 0.5.
+         * @param {number} threshold threshold value for a predicted value to be counted as correct prediction. Default value is `0.5`.
+         */
+        export function BinaryAccuracy(threshold?: number): {
+            type: string,
+            /** invokable `run` function */
+            run: (pred, acts) => {asRawValue: Number, asString: string};
+        };
+
+        /**
+         * `SparseCategoricalAccuracy` is a metric module that measures how often a model's predicted class matches integer-encoded ground-truth labels (y_true).
+         * @param {Array<Number>} ignore_indexes is an array parameter that holds specific a target class value(s) to exclude from accuracy calculation.
+         */
+        export function SparseCategoricalAccuracy(ignore_indexes: number[]): {
+            type: string,
+            /** invokable `run` function */
+            run: (pred, acts) => {asRawValue: Number, asString: string};
+        };
     }
 
     export interface tokenizerOption {

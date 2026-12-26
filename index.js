@@ -25,6 +25,8 @@ const { SparseCategoricalCrossEntropy, CategoricalCrossEntropy, MeanSquaredError
 const { init } = require('./core/bindings/entry');
 const exportToOnnx = require('./core/exporters/onnx/onnx-exporter');
 const { exportToJSON } = require('./core/exporters/toJson');
+const BinaryAccuracy = require('./metrics/BinaryAccuracy');
+const SparseCategoricalAccuracy = require('./metrics/SparseCategoricalAccuracy');
 
 
 
@@ -74,6 +76,8 @@ module.exports= {
     metrics: {
         RegressionMetrics,
         ClassificationMetrics,
+        BinaryAccuracy,
+        SparseCategoricalAccuracy,
     },
     preprocessors: {
         OneHotEncoded,
