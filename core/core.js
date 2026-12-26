@@ -590,6 +590,7 @@ class Neurex {
         const lossFunc = trainingOptions?.loss;
         const epoch = trainingOptions?.epoch;
         const shuffle = !trainingOptions?.shuffle ? false : true;
+        const metrics = trainingOptions?.metrics || null;
 
 
         if (!this.hasInitializedNativeBindings) {
@@ -679,7 +680,7 @@ class Neurex {
                     lossFunction: lossFunc.name
                 }
 
-                if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name  === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
+                if (metrics && metrics.toLowerCase() === "accuracy") {
                     visualizerData.accuracy = 0;
                 }
 
@@ -832,15 +833,10 @@ class Neurex {
                 
                 logMessage += `[Epoch Loss]: ${setColor} ${AverageEpochLoss.toFixed(7)} ${color.reset}`;
 
-                if (lossFunc.name === "MSE" || lossFunc.name === "MAE") {
-                    let duration = `| [took: ${formatDuration(totalDuration)} to finish]`
-                    logMessage += duration;
-                }
-
                 let accuracy = 0;
                 let duration = "";
             
-                if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
+                if (metrics && metrics.toLowerCase() === "accuracy") {
                     let epochPredictions = [];
                     for (let i = 0; i < trainX.length; i++) {
                         const { predictions } = this.feedforward(trainX[i]);
@@ -860,8 +856,6 @@ class Neurex {
                                     accuracy >= 60 ? color.orange : color.red;
 
                     logMessage += ` [Accuracy in Training]: ${accuracyColor} ${accuracy.toFixed(2)}% ${color.reset}`;
-                    duration = `| [took: ${formatDuration(totalDuration)} to finish]`
-                    logMessage += duration;
                 }
 
                 if (this.visualizers.length > 0) {
@@ -882,7 +876,7 @@ class Neurex {
                         lossFunction: lossFunc.name
                     }
 
-                    if (lossFunc.name === "CategoricalCrossEntropy" || lossFunc.name  === "SparseCategoricalCrossEntropy" || lossFunc.name === "BinaryCrossEntropy") {
+                    if (metrics && metrics.toLowerCase() === "accuracy") {
                         visualizerData.accuracy = accuracy;
                     }
 
@@ -907,6 +901,9 @@ class Neurex {
                     }
                     
                 }
+
+                duration = `| [took: ${formatDuration(totalDuration)} to finish]`
+                logMessage += duration;
 
 
                 process.stdout.write(`\r\x1b[K${logMessage}`);

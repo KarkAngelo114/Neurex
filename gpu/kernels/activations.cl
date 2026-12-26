@@ -125,3 +125,40 @@ __kernel void dsoftmax(
     output[i] = probabilities[i] * (delta[i] - dotProduct_val);
 
 }
+
+// Softmax backward over a full sequence. One work item per row computes that row's dot product.
+// probabilities and deltas: [batchSize, units], dotProducts: [batchSize]
+__kernel void batchedSoftmaxDot(
+    __global const float* probabilities,
+    __global const float* deltas,
+    __global float* dotProducts,
+    const int units
+) {
+    int batch = get_global_id(0);
+    int offset = batch * units;
+
+    float dotValue = 0.0f;
+    for (int i = 0; i < units; ++i) {
+        dotValue += probabilities[offset + i] * deltas[offset + i];
+    }
+
+    dotProducts[batch] = dotValue;
+}
+
+// Softmax derivative over a full sequence, using the precomputed row dot products.
+// global size is (batchSize, units)
+__kernel void batchedDSoftmax(
+    __global const float* probabilities,
+    __global const float* deltas,
+    __global const float* dotProducts,
+    __global float* output,
+    const int units
+) {
+    int batch = get_global_id(0);
+    int i = get_global_id(1);
+
+    if (i >= units) return;
+
+    int offset = batch * units + i;
+    output[offset] = probabilities[offset] * (deltas[offset] - dotProducts[batch]);
+}

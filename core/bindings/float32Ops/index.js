@@ -1814,7 +1814,7 @@ const SinusoidalPositionalEncoding = (input, embeddingDim, sequenceLength) => {
 }
 
 
-const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationFunc, _modelID, _layerID, returnSequence = true) => {
+const positionalDenseForward = (input, weights, biases, weightShape, seqLen, activationFunc, returnSequence = true) => {
     // map activation function string to the activation functions above
     const activationFunction = {
         "relu": Relu,
@@ -1864,8 +1864,6 @@ const positionalDenseBackward = (
     seqLen,
     activationString,
     deltaAlreadyIncludesActivationDerivative = false,
-    _modelID,
-    _layerID,
     returnSequence = true
 ) => {
     const activationDerivative = {

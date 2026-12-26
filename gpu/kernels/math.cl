@@ -83,3 +83,4 @@ __kernel void element_wise_add(
     output[i] = arr1[i] + arr2[i];
 
 }
+
