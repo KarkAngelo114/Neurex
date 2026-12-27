@@ -29,6 +29,7 @@ const BinaryAccuracy = require('./metrics/BinaryAccuracy');
 const SparseCategoricalAccuracy = require('./metrics/SparseCategoricalAccuracy');
 const CategoricalAccuracy = require('./metrics/CategoricalAccuracy');
 const mse = require('./metrics/MSE');
+const rMSE = require('./metrics/rMSE');
 
 
 
@@ -42,7 +43,7 @@ module.exports= {
         CategoricalCrossEntropy,
         MeanSquaredError,
         BinaryCrossEntropy,
-        MeanAbsoluteError
+        MeanAbsoluteError,
     },
     applications: {
         models: {
@@ -81,7 +82,8 @@ module.exports= {
         BinaryAccuracy,
         SparseCategoricalAccuracy,
         CategoricalAccuracy,
-        mse
+        mse,
+        rMSE
     },
     preprocessors: {
         OneHotEncoded,

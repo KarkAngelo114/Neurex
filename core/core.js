@@ -591,6 +591,7 @@ class Neurex {
         const epoch = trainingOptions?.epoch;
         const shuffle = !trainingOptions?.shuffle ? false : true;
         const metrics = trainingOptions?.metrics || null;
+        const hasAccuracyMetric = Array.isArray(metrics) && metrics.some(metric => metric?.type === 'accuracy');
 
 
         if (!this.hasInitializedNativeBindings) {
@@ -680,7 +681,7 @@ class Neurex {
                     lossFunction: lossFunc.name
                 }
 
-                if (metrics && metrics.toLowerCase() === "accuracy") {
+                if (hasAccuracyMetric) {
                     visualizerData.accuracy = 0;
                 }
 
@@ -853,7 +854,9 @@ class Neurex {
                         // Pluggable metric modules must return an object after the `run` is invoked having the required value `asString` in its return object as a property
                         const {asRawValue, asString} = metric.run(epochPredictions, trainY);
 
-                        accuracy = asRawValue;
+                        if (metric.type === 'accuracy') {
+                            accuracy = asRawValue;
+                        }
                         logMessage += asString;
                     }
 
@@ -877,7 +880,7 @@ class Neurex {
                         lossFunction: lossFunc.name
                     }
 
-                    if (metrics && metrics.toLowerCase() === "accuracy") {
+                    if (hasAccuracyMetric) {
                         visualizerData.accuracy = accuracy;
                     }
 

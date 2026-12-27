@@ -232,6 +232,47 @@ describe('manual training primitives', () => {
 });
 
 describe('train()', () => {
+    test('only dispatches accuracy for classification metrics', async () => {
+        const restore = silenceConsole();
+        const setTimeoutSpy = jest.spyOn(global, 'setTimeout').mockImplementation((callback) => {
+            callback();
+            return 0;
+        });
+
+        try {
+            const runWithMetric = async (metric) => {
+                const { model } = buildMLP();
+                const visualize = jest.fn();
+                model.visualizers = [{
+                    initialize: jest.fn(),
+                    visualize,
+                    abort: jest.fn()
+                }];
+
+                await model.train([[0.2, 0.5, 0.1]], [[1, 0]], {
+                    loss: losses.CategoricalCrossEntropy(),
+                    epoch: 1,
+                    metrics: [metric]
+                });
+
+                return visualize.mock.calls.map(([payload]) => payload);
+            };
+
+            const regressionPayloads = await runWithMetric(nrx.metrics.mse());
+            expect(regressionPayloads).toHaveLength(2);
+            expect(regressionPayloads[0]).not.toHaveProperty('accuracy');
+            expect(regressionPayloads[1]).not.toHaveProperty('accuracy');
+
+            const accuracyPayloads = await runWithMetric(nrx.metrics.CategoricalAccuracy());
+            expect(accuracyPayloads).toHaveLength(2);
+            expect(accuracyPayloads[0].accuracy).toBe(0);
+            expect(accuracyPayloads[1].accuracy).toEqual(expect.any(Number));
+        } finally {
+            setTimeoutSpy.mockRestore();
+            restore();
+        }
+    });
+
     test('does not update parameters for a batch containing only ignored sparse targets', async () => {
         const restore = silenceConsole();
 

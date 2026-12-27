@@ -280,7 +280,7 @@ declare module 'neurex' {
         shuffle?: boolean,
         /** mini batch sizing */
         batchSize?: number,
-        /** accepts an array of functions of metrics module. Pluggable metric modules must return an object with invokable `run()` function property*/
+        /** Accepts metric modules with an invokable `run()` function. Set `type` to "accuracy" for classification metrics to include accuracy in the loss visualizer. */
         metrics?: Function[]
     }
 
@@ -733,6 +733,15 @@ declare module 'neurex' {
          * Computes the average of the squares of errors between ground truth (y_true) and predicted values (y_pred) across batches.
          */
         export function mse(): {
+            type: string,
+            /** invokable `run` function */
+            run: (pred, acts) => {asRawValue: Number, asString: string};
+        };
+
+        /**
+         * Used primarily in regression tasks to measure the square root of the average squared differences between true (y_true) and predicted (y_pred) values.
+         */
+        export function rMSE(): {
             type: string,
             /** invokable `run` function */
             run: (pred, acts) => {asRawValue: Number, asString: string};

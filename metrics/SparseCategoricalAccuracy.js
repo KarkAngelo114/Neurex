@@ -9,7 +9,7 @@ function SparseCategoricalAccuracy(ignore_indexes = []) {
 
     return {
         /** returns the accuracy */
-        type: "accuarcy",
+        type: "accuracy",
         run: (pred, acts) => {
             let correct = 0;
             let evaluatedPredictions = 0;

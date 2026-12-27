@@ -9,7 +9,7 @@ function mse() {
 
             return {
                 asRawValue: mse,
-                asString: `[MSE]: ${mse.toFixed(6)}`
+                asString: ` [MSE]: ${mse.toFixed(6)}`
             };
         }
     }
