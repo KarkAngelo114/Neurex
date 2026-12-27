@@ -27,6 +27,8 @@ const exportToOnnx = require('./core/exporters/onnx/onnx-exporter');
 const { exportToJSON } = require('./core/exporters/toJson');
 const BinaryAccuracy = require('./metrics/BinaryAccuracy');
 const SparseCategoricalAccuracy = require('./metrics/SparseCategoricalAccuracy');
+const CategoricalAccuracy = require('./metrics/CategoricalAccuracy');
+const mse = require('./metrics/MSE');
 
 
 
@@ -78,6 +80,8 @@ module.exports= {
         ClassificationMetrics,
         BinaryAccuracy,
         SparseCategoricalAccuracy,
+        CategoricalAccuracy,
+        mse
     },
     preprocessors: {
         OneHotEncoded,

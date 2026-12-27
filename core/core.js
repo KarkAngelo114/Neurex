@@ -1395,40 +1395,6 @@ class Neurex {
         }
     }
 
-    #calculateClassificationAccuracy(predictions, actuals, lossType, ignoreIndex = -1) {
-        let correctPredictions = 0;
-        let evaluatedPredictions = 0;
-
-        for (let i = 0; i < predictions.length; i++) {
-            let predictedLabel;
-            let actualLabel;
-
-            if (lossType === 'SparseCategoricalCrossEntropy' && ignoreIndex >= 0 && actuals[i][0] === ignoreIndex) {
-                continue;
-            }
-
-            if (lossType === 'BinaryCrossEntropy') {
-                predictedLabel = predictions[i][0] >= 0.5 ? 1 : 0;
-                actualLabel = actuals[i][0];
-            } else if (lossType === 'SparseCategoricalCrossEntropy') {
-                predictedLabel = predictions[i].indexOf(Math.max(...predictions[i]));
-                actualLabel = actuals[i][0];
-            } else if (lossType === 'CategoricalCrossEntropy') {
-                predictedLabel = predictions[i].indexOf(Math.max(...predictions[i]));
-                actualLabel = actuals[i].indexOf(1);
-            } else {
-                throw new Error(`Unsupported classification loss: ${lossType}`);
-            }
-
-            if (predictedLabel === actualLabel) {
-                correctPredictions++;
-            }
-            evaluatedPredictions++;
-        }
-
-        return evaluatedPredictions === 0 ? 0 : (correctPredictions / evaluatedPredictions) * 100;
-    }
-
     #recalculateShape() {
         let H = this.input_shape[0] || 1;
         let W = this.input_shape[1] || 1;

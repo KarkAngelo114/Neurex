@@ -719,6 +719,24 @@ declare module 'neurex' {
             /** invokable `run` function */
             run: (pred, acts) => {asRawValue: Number, asString: string};
         };
+
+        /**
+         * `CategoricalAccuracy` measures how often your model's predicted class matches one-hot encoded ground-truth labels (y_true).
+         */
+        export function CategoricalAccuracy(): {
+            type: string,
+            /** invokable `run` function */
+            run: (pred, acts) => {asRawValue: Number, asString: string};
+        };
+
+        /**
+         * Computes the average of the squares of errors between ground truth (y_true) and predicted values (y_pred) across batches.
+         */
+        export function mse(): {
+            type: string,
+            /** invokable `run` function */
+            run: (pred, acts) => {asRawValue: Number, asString: string};
+        };
     }
 
     export interface tokenizerOption {

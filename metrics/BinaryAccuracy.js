@@ -10,7 +10,6 @@ function BinaryAccuracy(threshold = 0.5) {
             let correct = 0;
             let evaluatedPredictions = 0;
 
-
             for (let i = 0; i < pred.length; i++) {
                 let p = pred[i][0] > threshold ? 1 : 0;
                 let a = acts[i][0];
