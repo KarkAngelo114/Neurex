@@ -10,8 +10,6 @@ module.exports = {
         // Name the inner function sgd
         return function SGD(data) {
             const {
-                weights,
-                biases,
                 learning_rate,
                 batchSize = 1,
                 modelID,
@@ -19,6 +17,8 @@ module.exports = {
                 layerID
             } = data;
 
+            const weights = layerData.weights;
+            const biases = layerData.biases;
             const weightGrads = layerData.weightGrads;
             const biasGrads = layerData.biasGrads;
             const useBias = layerData.useBias;
@@ -65,8 +65,6 @@ module.exports = {
         return function Adam(data) {
 
             const {
-                weights,
-                biases,
                 learning_rate,
                 batchSize = 1,
                 modelID,
@@ -74,6 +72,8 @@ module.exports = {
                 layerID
             } = data;
 
+            const weights = layerData.weights;
+            const biases = layerData.biases;
             const weightGrads = layerData.weightGrads;
             const biasGrads = layerData.biasGrads;
             const useBias = layerData.useBias;
@@ -109,8 +109,6 @@ module.exports = {
         
         return function RMSprop(data) {
             const {
-                weights,
-                biases,
                 learning_rate,
                 batchSize = 1,
                 modelID,
@@ -118,6 +116,8 @@ module.exports = {
                 layerID
             } = data;
 
+            const weights = layerData.weights;
+            const biases = layerData.biases;
             const weightGrads = layerData.weightGrads;
             const biasGrads = layerData.biasGrads;
             const useBias = layerData.useBias;

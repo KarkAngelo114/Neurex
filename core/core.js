@@ -1193,8 +1193,6 @@ class Neurex {
             }
 
             const optimizerData = {
-                weights: layer_data_obj.weights,
-                biases: layer_data_obj.biases,
                 layerData: layer_data_obj,
                 learning_rate: learning_rate,
                 previousEpochLoss: options?.previousEpochLoss || 0,
