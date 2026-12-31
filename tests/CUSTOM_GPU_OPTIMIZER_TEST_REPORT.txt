@@ -1,0 +1,17 @@
+Custom GPU Optimizer Test Report
+Date: 2026-12-31
+
+Implemented:
+- Added native OpenCL gradient readback and gradient-buffer reset APIs.
+- Connected core.zeroGrads() to reset GPU gradient buffers as well as host arrays.
+- Added a custom SGD optimizer to trainings/mnist.js that reads gradients, applies batch-averaged updates, and uploads updated parameters.
+- Exposed the gradient-read API through the utils namespace and TypeScript declarations.
+
+Validation:
+- JavaScript syntax checks passed for the MNIST script, bindings entry, core, and package entry.
+- CPU gradient-read fallback smoke test passed.
+- Jest: tests/optimizers/optimizers.test.js and tests/core/neurex.test.js passed (42 tests).
+
+Not validated:
+- Native compilation and OpenCL execution were not run locally, per neurex-native-node-bindings/Agents.md.
+- Rebuild the native addon with the new exports, then run trainings/mnist.js on an OpenCL device to validate GPU gradient readback, parameter updates, and resets.

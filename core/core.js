@@ -17,7 +17,7 @@ const UUID = require('crypto');
 const optimizers = require('../optimizers');
 const color = require('../color-code');
 const { calculateTensorShape, getTotalMB, formatDuration,  calculateTransposedTensorShape } = require('../utils');
-const { init, shutdown, getWeightAndBiasesBuffer } = require('./bindings');
+const { init, shutdown, getWeightAndBiasesBuffer, _ResetGradients } = require('./bindings');
 const { setGlobalParams } = require('../gpu/globals');
 const version = require('../package.json').version;
 const errFlags = require('../err_flags');
@@ -1253,6 +1253,10 @@ class Neurex {
 
                 if (layer.useBias && layer.biasGrads instanceof Float32Array) {
                     layer.biasGrads.fill(0);
+                }
+
+                if (layer.weightGrads instanceof Float32Array) {
+                    _ResetGradients(this.modelID, layer.layerID, layer.useBias === true);
                 }
             }
         }

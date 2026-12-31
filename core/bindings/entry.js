@@ -1085,6 +1085,34 @@ const getWeightAndBiasesBuffer = (global_id, local_id, host_weight_buffer, host_
     }
 }
 
+const _UpdateWeightsAndBiases = (weights, biases, modelID, layerID, useBias) => {
+    if (globalState().computeBackend !== "opencl") return;
+    if (typeof functions?.UpdateWeightsAndBiases !== "function") {
+        throw new Error("The native addon does not support GPU parameter updates. Rebuild it with the latest native bindings.");
+    }
+    return functions.UpdateWeightsAndBiases(weights, biases, modelID, layerID, useBias);
+};
+
+const _ReadWeightAndBiasGradients = (weightGrads, biasGrads, modelID, layerID, useBias) => {
+    if (globalState().computeBackend !== "opencl") {
+        return { weightGrads, biasGrads };
+    }
+    if (typeof functions?.ReadWeightAndBiasGradients !== "function") {
+        throw new Error("The native addon does not support GPU gradient readback. Rebuild it with the latest native bindings.");
+    }
+    return functions.ReadWeightAndBiasGradients(weightGrads, biasGrads, modelID, layerID, useBias);
+};
+
+const _ResetGradients = (modelID, layerID, useBias) => {
+
+    if (globalState().computeBackend !== "opencl") return;
+    
+    if (typeof functions?.ResetGradients !== "function") {
+        throw new Error("The native addon does not support GPU gradient reset. Rebuild it with the latest native bindings.");
+    }
+    return functions.ResetGradients(modelID, layerID, useBias);
+};
+
 
 module.exports = {
     init,
@@ -1156,6 +1184,10 @@ module.exports = {
     positionalDenseBackward,
 
     getWeightAndBiasesBuffer,
+
+    _UpdateWeightsAndBiases,
+    _ReadWeightAndBiasGradients,
+    _ResetGradients,
 
     derivatives: {
         relu: drelu,

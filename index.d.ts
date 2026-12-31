@@ -1341,4 +1341,23 @@ declare module 'neurex' {
         */
         export async function exportToJSON(model_config: object, filename?: string, miscellaneous?: any);
     }
+
+    export namespace utils {
+
+        /**
+         * 
+         * A utility function that allows you to explicitly modify a specific layer parameters.
+         * @param weights float32array of weights
+         * @param biases float32array of biases
+         * @param modelID string identifier to which model parameter to update
+         * @param layerID string identifier to whcih layer parameter to update
+         * @param useBias boolean state if a layer to update the parameter uses biases
+         */
+        export function _UpdateWeightsAndBiases(weights: Float32Array, biases: Float32Array, modelID: string, layerID: string, useBias: boolean);
+
+        /**
+         * Copies accumulated gradients into the provided host arrays. On CPU, returns the arrays unchanged.
+         */
+        export function _ReadWeightAndBiasGradients(weightGrads: Float32Array, biasGrads: Float32Array, modelID: string, layerID: string, useBias: boolean): { weightGrads: Float32Array; biasGrads: Float32Array };
+    }
 }
