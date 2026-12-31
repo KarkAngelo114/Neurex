@@ -9,7 +9,7 @@ const ClassificationMetrics = require('./metrics/classification_metrics');
 const { load_images_from_directory, load_single_image, load_multiple_images } = require('./preprocessor/imagery');
 const { element_wise_mul, element_wise_sub, scaleDiff, jaccard, Relu, Sigmoid, Tanh, Softmax, Linear  } = require('./core/bindings/float32Ops');
 const { OpenCL_detectGPU } = require('./gpu/gpu_init');
-const { simpleNeuralNetwork, simpleCNN, vanillaRNN, GPT_Block, VGG16 } = require('./applications/templates');
+const { simpleNeuralNetwork, simpleCNN, vanillaRNN, GPT_Block, VGG16, LiteVGGNet: LiteVGGNetTemplate } = require('./applications/templates');
 const { Encode, buildVocab, buildWord2Id, tokenize, BPE_text_tokenizer,  } = require('./preprocessor/tokenizer');
 const { stepDecay, exponentialDecay, cosineAnnealing, reduceOnPlateau } = require('./schedulers');
 const { SGD, Adam, RMSprop } = require('./optimizers');
@@ -60,7 +60,8 @@ module.exports= {
         simpleCNN,
         vanillaRNN,
         GPT_Block,
-        VGG16
+        VGG16,
+        LiteVGGNet: LiteVGGNetTemplate
     },
     gradientNormalizers: {
         clipGradient

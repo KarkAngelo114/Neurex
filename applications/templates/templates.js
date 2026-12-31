@@ -69,22 +69,27 @@ exports.VGG16 = () => {
     ];
 }
 
-exports.LiteNet = () => {
+exports.LiteVGGNet = () => {
     return [
+        layer.convolutionalLayer(4, 1, [3, 3], 'relu', 'same', false),
+        layer.convolutionalLayer(4, 1, [3, 3], 'relu', 'same', false),
+        layer.layerNorm(),
+        layer.maxPooling(),
+
+        layer.convolutionalLayer(8, 1, [3, 3], 'relu', 'same', false),
         layer.convolutionalLayer(8, 1, [3, 3], 'relu', 'same', false),
         layer.layerNorm(),
-        layer.maxPooling([2, 2], 2, 'valid'),
+        layer.maxPooling(),
 
-        layer.convolutionalLayer(16, 1, [3, 3], 'relu', 'same', false),
+        layer.convolutionalLayer(12, 1, [3, 3], 'relu', 'same', false),
+        layer.convolutionalLayer(12,  1, [3, 3], 'relu', 'same', false),
         layer.layerNorm(),
-        layer.maxPooling([2, 2], 2, 'valid'),
+        layer.maxPooling(),
 
-        layer.convolutionalLayer(32, 1, [3, 3], 'relu', 'same', false),
-        layer.layerNorm(),
-        layer.maxPooling([2, 2], 2, 'valid'),
+        layer.reshape("flatten"),
 
-        layer.connectedLayer(128, 'relu', false),
-        layer.layerNorm(),
+        layer.connectedLayer(64),
+        layer.connectedLayer(64),
     ];
 }
 

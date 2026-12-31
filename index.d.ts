@@ -379,7 +379,7 @@ declare module 'neurex' {
         * @param {String} model the trained model file name
         * @param {loadModelFunctionObject} options an object argument to pass to this function for loading model.
         */
-        loadSavedModel(model: string, options: loadModelFunctionObject): void;
+        loadSavedModel(model: string, options: loadModelFunctionObject): Promise<void>;
 
         /**
         * Removes the last layer of the model including it's initialzed or trained parameters and optimizer states. Useful for transfer learning
@@ -448,7 +448,7 @@ declare module 'neurex' {
         *    shuffle: true
         * });
         */
-        train(trainX: number[][], trainY: number[], trainingOptions: traininngOptions): void;
+        train(trainX: number[][], trainY: number[], trainingOptions: traininngOptions): Promise<void>;
 
         /**
         * Runs a forward pass to produce predictions
@@ -458,7 +458,7 @@ declare module 'neurex' {
         * @returns Array of predictions
         * @throws Error when there's shape mismatch and no input data
         */
-        predict(input: number[][]): number[];
+        predict(input: number[][]): Promise<Float32Array[]>;
         
         /**
         * The `setParams` uploads all parameters in the global store. This method must be called first before executing `forward()`, `backpropagation()`, and `updateParams()` when writing custom training loop.
@@ -1036,9 +1036,9 @@ declare module 'neurex' {
         export function VGG16(): object[];
 
         /**
-         * A lightweight, deep convolutional neural network model. This template allows you to use `LiteNet` architecture where you can drop in the `sequentialBuild()`
+         * A lightweight, deep convolutional neural network model.
          */
-        export function LiteNet(): object[];
+        export function LiteVGGNet(): object[];
 
         /**
          *  A vanilla recurrent neural network with 3 recurrent cells.
@@ -1169,7 +1169,7 @@ declare module 'neurex' {
              * @async
              * @param {boolean} freezeWeights boolean state that allows you to freeze pretrained parameters of the model.
             */
-            export function LiteVGGNet(freezeWeights: boolean): Object;
+            export function LiteVGGNet(freezeWeights?: boolean): Promise<Object>;
         }
 
         export namespace visualizers {
@@ -1344,7 +1344,7 @@ declare module 'neurex' {
         * @param {Object} model_config - the neurex model
         * @param {String} filename output filename (without extension - .onnx is appended). If filename is not provided, output filename will be `Model_<date-and-time>`
         */
-        export function exportToOnnx(model_config: object, filename?: string): void;
+        export function exportToOnnx(model_config: object, filename?: string): Promise<void>;
     }
 
     /** contains APIs for exporting a model*/

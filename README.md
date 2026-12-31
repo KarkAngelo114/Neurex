@@ -398,6 +398,23 @@ backend.setComputeBackend("cpu");
 })();
 ```
 
+```Javascript
+const { Neurex, Layers, templates, backend } = require('neurex');
+
+backend.setComputeBackend("cpu");
+
+(() => {
+    const nrx = new Neurex();
+    const layer = new Layers();
+
+    nrx.sequentialBuild([
+        layer.inputShape({height: 224, width: 224, depth: 3}),
+        templates.LiteVGGNet(),
+        layer.connectedLayer(1, 'sigmoid')
+    ]);
+})();
+```
+
 Learn more about neural network templates [here](https://neurex-documentation.vercel.app/javascript-nodejs#templates).
 
 # Experiment and plug your own optimizer and learning rate scheduler (in Development)
@@ -450,7 +467,8 @@ function CustomScheduler() {
 Use monitoring tool plugins to monitor training in real-time!
 
 ```JavaScript
-const { Neurex, Layers, lossVisualizer, modelVisualizer, lossLandscapeVisualizer, losses } = require('neurex');
+const { Neurex, Layers, applications, losses } = require('neurex');
+const { lossVisualizer, modelVisualizer, lossLandscapeVisualizer } = applications.visualizers;
 
 (async () => {
     const nrx = new Neurex();

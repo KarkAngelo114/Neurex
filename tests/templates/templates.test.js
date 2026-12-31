@@ -65,13 +65,12 @@ describe('template shapes', () => {
         expect(() => templates.GPT_Block(4, 3, 0)).toThrow();
     });
 
-    test('LiteNet() exists internally but is not exported from the package root', () => {
-        // index.d.ts declares templates.LiteNet(); index.js omits it. Logged
-        // as an API-surface defect in TEST_REPORT.txt.
+    test('LiteVGGNet() is exported from templates namespace', () => {
         const internalTemplates = require('../../applications/templates');
 
-        expect(typeof internalTemplates.LiteNet).toBe('function');
-        expect(templates.LiteNet).toBeUndefined();
+        expect(typeof internalTemplates.LiteVGGNet).toBe('function');
+        expect(templates.LiteVGGNet).toBe(internalTemplates.LiteVGGNet);
+        expect(Array.isArray(templates.LiteVGGNet())).toBe(true);
     });
 });
 
