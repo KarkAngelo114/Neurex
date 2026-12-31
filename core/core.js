@@ -294,9 +294,11 @@ class Neurex {
         for (let i = 0; i < this.layers.length; i++) {
             const layerData = this.layers[i];
 
+            if (!layerData.isParametric) continue;
+
             const {weights, biases} = getWeightAndBiasesBuffer(this.modelID, layerData.layerID, layerData.weights, layerData.biases);
-            allWeights.push(weights);
-            allBiases.push(biases);
+            allWeights.push(Array.isArray(weights) ? Float32Array.from(weights) : weights);
+            allBiases.push(Array.isArray(biases) ? Float32Array.from(biases) : biases);
         }
         
         this.#save(
@@ -537,6 +539,8 @@ class Neurex {
     get_model_config() {
 
         for (const layer of this.layers) {
+
+            if (!layer.isParametric) continue;
 
             const { weights, biases } = getWeightAndBiasesBuffer(
                 this.modelID,

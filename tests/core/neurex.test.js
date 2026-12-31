@@ -429,6 +429,39 @@ describe('saveModel()/loadSavedModel()', () => {
         }
     });
 
+    test('saves only parametric layers and preserves weights when biases are absent', async () => {
+        const restore = silenceConsole();
+
+        try {
+            const model = new Neurex();
+            const layer = new Layers();
+
+            model.sequentialBuild([
+                layer.inputShape({ features: 3 }),
+                layer.connectedLayer(4, 'relu', false),
+                layer.reshape([1, 1, 4]),
+                layer.connectedLayer(2, 'softmax')
+            ]);
+            model.configure({});
+
+            const originalWeights = model.layers
+                .filter(layerData => layerData.isParametric)
+                .map(layerData => Float32Array.from(layerData.weights));
+
+            model.saveModel('parameter-layer-order');
+
+            const loaded = new Neurex();
+            await loaded.loadSavedModel('parameter-layer-order.nrx', { freezeWeights: true });
+
+            const loadedParametricLayers = loaded.layers.filter(layerData => layerData.isParametric);
+            expect(loadedParametricLayers).toHaveLength(2);
+            expect(loadedParametricLayers[0].weights).toEqual(originalWeights[0]);
+            expect(loadedParametricLayers[1].weights).toEqual(originalWeights[1]);
+        } finally {
+            restore();
+        }
+    });
+
     test('loadSavedModel accepts an absolute model path', async () => {
         const restore = silenceConsole();
 

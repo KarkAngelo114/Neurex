@@ -1072,16 +1072,12 @@ const positionalDenseBackward = (
  * @returns {{weights: Float32Array, biases: Float32Array}}
  */
 const getWeightAndBiasesBuffer = (global_id, local_id, host_weight_buffer, host_bias_buffer) => {
-
-    if (!host_weight_buffer || !host_bias_buffer) {
-        return {
-            weights: [],
-            biases: []
-        }
-    }
-
-    const weights = functions?.getWeights(global_id, local_id, host_weight_buffer) || host_weight_buffer;
-    const biases = functions?.getBiases(global_id, local_id, host_bias_buffer) || host_bias_buffer;
+    const weights = host_weight_buffer
+        ? functions?.getWeights(global_id, local_id, host_weight_buffer) || host_weight_buffer
+        : [];
+    const biases = host_bias_buffer
+        ? functions?.getBiases(global_id, local_id, host_bias_buffer) || host_bias_buffer
+        : [];
 
     return {
         weights: weights,

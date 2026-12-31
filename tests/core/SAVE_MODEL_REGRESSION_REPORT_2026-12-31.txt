@@ -1,0 +1,26 @@
+Save/load regression report
+==========================
+Date: 2026-12-31
+Command: npm test -- --runInBand tests/core/neurex.test.js
+Result: 1 suite passed; 35 tests passed.
+
+Problem
+-------
+Model saving treated non-parametric layers as weight tensors. In particular,
+an empty JavaScript array was passed to Buffer.from using typed-array fields,
+causing ERR_INVALID_ARG_TYPE. The saved tensor order also did not match the
+loader, which advances only for parametric layers. The GPU buffer helper also
+discarded weights when a layer had no bias buffer.
+
+Fix
+---
+Save only parametric layers, normalize absent buffers to empty Float32Arrays
+for serialization, and retrieve weights and biases independently. A regression
+test saves and reloads a model with an intervening reshape layer and a
+bias-free dense layer, checking both parameter tensors.
+
+Recommendation
+--------------
+Run this core save/load suite when changing model parameter storage or the
+NRX4 tensor format. This validation used the available CPU backend; GPU/OpenCL
+execution was not available in this environment.
