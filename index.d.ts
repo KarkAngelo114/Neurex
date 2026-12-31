@@ -707,7 +707,7 @@ declare module 'neurex' {
         export function BinaryAccuracy(threshold?: number): {
             type: string,
             /** invokable `run` function */
-            run: (pred, acts) => {asRawValue: Number, asString: string};
+            run: (pred: Float32Array[], acts: Float32Array[]) => {asRawValue: Number, asString: string};
         };
 
         /**
@@ -717,7 +717,7 @@ declare module 'neurex' {
         export function SparseCategoricalAccuracy(ignore_indexes: number[]): {
             type: string,
             /** invokable `run` function */
-            run: (pred, acts) => {asRawValue: Number, asString: string};
+            run: (pred: Float32Array[], acts: Float32Array[]) => {asRawValue: Number, asString: string};
         };
 
         /**
@@ -726,7 +726,7 @@ declare module 'neurex' {
         export function CategoricalAccuracy(): {
             type: string,
             /** invokable `run` function */
-            run: (pred, acts) => {asRawValue: Number, asString: string};
+            run: (pred: Float32Array[], acts: Float32Array[]) => {asRawValue: Number, asString: string};
         };
 
         /**
@@ -735,7 +735,7 @@ declare module 'neurex' {
         export function mse(): {
             type: string,
             /** invokable `run` function */
-            run: (pred, acts) => {asRawValue: Number, asString: string};
+            run: (pred: Float32Array[], acts: Float32Array[]) => {asRawValue: Number, asString: string};
         };
 
         /**
@@ -744,7 +744,7 @@ declare module 'neurex' {
         export function rMSE(): {
             type: string,
             /** invokable `run` function */
-            run: (pred, acts) => {asRawValue: Number, asString: string};
+            run: (pred: Float32Array[], acts: Float32Array[]) => {asRawValue: Number, asString: string};
         };
     }
 
@@ -856,7 +856,7 @@ declare module 'neurex' {
         * @param {Number} limit_per_class limit the number of items per class
         * @returns {{ datasets: Float32Array[], targetY: number[][], labels: labels[][], classes: String[] }}
         */
-        export function load_images_from_directory(targetDir: String, resize: number[], pixelFormat: String, label_mode: String, limit_per_class: number): { datasets: Float32Array[], targetY: number[][], labels: labels[][], classes: String[]};
+        export function load_images_from_directory(targetDir: String, resize: number[], pixelFormat: String, label_mode: String, limit_per_class: number): { datasets: Float32Array[], targetY: number[][], labels: EncodedAudioChunkType[][], classes: String[]};
 
         /**
         * The `load_single_image` function allows you to load a single image by specifying it's path
@@ -877,7 +877,7 @@ declare module 'neurex' {
         * @param {String} pixelFormat grayscale, rgb, or rgba.
         * @returns {{datasets: Array<Float32Array>, paths: Array<String>, filenames: Array<String>}}
         */
-        export function load_multiple_images(file_path: String, resize: Number[], pixelFormat: String): {datasets: Float32Arrayp[], paths: string[], filenames: string[]};
+        export function load_multiple_images(file_path: String, resize: Number[], pixelFormat: String): {datasets: Float32Array[], paths: string[], filenames: string[]};
 
         /**
         * @function tokenize allows you to tokenize a sentence
@@ -1202,12 +1202,12 @@ declare module 'neurex' {
          * @async
          * @returns {{ dataset: Float32Array[], labels: number[][] }}
          */
-        export async function mnist_digits(): { dataset: Float32Array[], labels: number[][]};
+        export function mnist_digits(): { dataset: Float32Array[], labels: number[][]};
 
         /**
          * Fetches the housing dataset in a from JSON.
          */
-        export async function HousingDataset(): {dataset: Object}
+        export function HousingDataset(): {dataset: Object}
     }
 
     export interface creationOptions {
@@ -1261,6 +1261,22 @@ declare module 'neurex' {
         *```
         */
         export function OpenCL_detectGPU(): object;
+
+        /**
+         * 
+         * A utility function that allows you to explicitly modify a specific layer parameters.
+         * @param weights float32array of weights
+         * @param biases float32array of biases
+         * @param modelID string identifier to which model parameter to update
+         * @param layerID string identifier to whcih layer parameter to update
+         * @param useBias boolean state if a layer to update the parameter uses biases
+         */
+        export function _UpdateWeightsAndBiases(weights: Float32Array, biases: Float32Array, modelID: string, layerID: string, useBias: boolean): void;
+
+        /**
+         * Copies accumulated gradients into the provided host arrays. On CPU, returns the arrays unchanged.
+         */
+        export function _ReadWeightAndBiasGradients(weightGrads: Float32Array, biasGrads: Float32Array, modelID: string, layerID: string, useBias: boolean): { weightGrads: Float32Array; biasGrads: Float32Array };
     }
 
     export type backendType = "cpu" | "pure-js" | "opencl"
@@ -1328,7 +1344,7 @@ declare module 'neurex' {
         * @param {Object} model_config - the neurex model
         * @param {String} filename output filename (without extension - .onnx is appended). If filename is not provided, output filename will be `Model_<date-and-time>`
         */
-        export async function exportToOnnx(model_config: object, filename?: string);
+        export function exportToOnnx(model_config: object, filename?: string): void;
     }
 
     /** contains APIs for exporting a model*/
@@ -1339,25 +1355,6 @@ declare module 'neurex' {
         * @param {String} filename output filename. If filename is not provided, output filename will be `Model_<date-and-time>`
         * @param {any} miscellaneous other data to be stored. Might cause the file to bloat.
         */
-        export async function exportToJSON(model_config: object, filename?: string, miscellaneous?: any);
-    }
-
-    export namespace utils {
-
-        /**
-         * 
-         * A utility function that allows you to explicitly modify a specific layer parameters.
-         * @param weights float32array of weights
-         * @param biases float32array of biases
-         * @param modelID string identifier to which model parameter to update
-         * @param layerID string identifier to whcih layer parameter to update
-         * @param useBias boolean state if a layer to update the parameter uses biases
-         */
-        export function _UpdateWeightsAndBiases(weights: Float32Array, biases: Float32Array, modelID: string, layerID: string, useBias: boolean);
-
-        /**
-         * Copies accumulated gradients into the provided host arrays. On CPU, returns the arrays unchanged.
-         */
-        export function _ReadWeightAndBiasGradients(weightGrads: Float32Array, biasGrads: Float32Array, modelID: string, layerID: string, useBias: boolean): { weightGrads: Float32Array; biasGrads: Float32Array };
+        export function exportToJSON(model_config: object, filename?: string, miscellaneous?: any): Promise<void>;
     }
 }
