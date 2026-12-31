@@ -408,18 +408,15 @@ const { Neurex } = require('neurex');
 
 function MyOptimizer() {
     return function AwesomeOptimizer(data) {
-        // destructure to extract the data use for computation
-        // tip: log the whole data object to know what the engine gives you for optimizing params
-        const { params, grads, state: state = {}, lr } = data; 
         
 
         // your actual implementation...
 
 
-        // ALWAYS RETURN UPDATED PARAM AND STATE
+        // return weights and biases
         return {
-            params: params,
-            state: state,
+            weights: weights
+            biases: biases
         };
     };
 }

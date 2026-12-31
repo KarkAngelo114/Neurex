@@ -17,7 +17,7 @@ const UUID = require('crypto');
 const optimizers = require('../optimizers');
 const color = require('../color-code');
 const { calculateTensorShape, getTotalMB, formatDuration,  calculateTransposedTensorShape } = require('../utils');
-const { init, shutdown } = require('./bindings');
+const { init, shutdown, getWeightAndBiasesBuffer } = require('./bindings');
 const { setGlobalParams } = require('../gpu/globals');
 const version = require('../package.json').version;
 const errFlags = require('../err_flags');
@@ -288,12 +288,21 @@ class Neurex {
             "miscellaneous": miscellaneous
         };
 
-        const parameterLayers = this.layers.filter(layer => layer.weights instanceof Float32Array);
+        const allWeights = [];
+        const allBiases = [];
+
+        for (let i = 0; i < this.layers.length; i++) {
+            const layerData = this.layers[i];
+
+            const {weights, biases} = getWeightAndBiasesBuffer(this.modelID, layerData.layerID, layerData.weights, layerData.biases);
+            allWeights.push(weights);
+            allBiases.push(biases);
+        }
         
         this.#save(
             data,
-            parameterLayers.map(layer => layer.weights),
-            parameterLayers.map(layer => layer.biases),
+            allWeights,
+            allBiases,
             fileName
         );
         
@@ -526,6 +535,20 @@ class Neurex {
      * @returns {Object} returns the sequential model
      */
     get_model_config() {
+
+        for (const layer of this.layers) {
+
+            const { weights, biases } = getWeightAndBiasesBuffer(
+                this.modelID,
+                layer.layerID,
+                layer.weights,
+                layer.biases
+            );
+            
+            layer.weights = weights;
+            layer.biases = biases;
+        }
+
         return {
             neurex_version: version,
             modelID: this.modelID,

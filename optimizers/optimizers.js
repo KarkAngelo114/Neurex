@@ -49,13 +49,13 @@ module.exports = {
 
             
             
-            layerData.weights_velocity = result.weightVelocity;
-            if (useBias) layerData.bias_velocity = result.biasVelocity;
+            layerData.weights_velocity = result?.weightVelocity || weight_velocity;
+            if (useBias) layerData.bias_velocity = result?.biasVelocity || bias_velocity;
             
 
             return {
-                weights: result.weights,
-                biases: result.biases,
+                weights: result?.weights || weights,
+                biases: result?.biases || biases,
             };
         };
     },
@@ -93,14 +93,14 @@ module.exports = {
             state_t += 1;
 
             const res = ApplyAdam(weights, weightGrads, biases, biasGrads, state_M_weights, state_M_bias, state_V_weights, state_V_bias, state_t, learning_rate, beta1, beta2, epsilon, batchSize, useBias, modelID, layerID);
-            layerData.state_M_weights = res.m_weights;
-            layerData.state_V_weights = res.v_weights;
-            layerData.state_M_bias = res.m_biases;
-            layerData.state_V_bias = res.v_biases;
+            layerData.state_M_weights = res?.m_weights || state_M_weights;
+            layerData.state_V_weights = res?.v_weights || state_V_weights;
+            layerData.state_M_bias = res?.m_biases || state_M_bias;
+            layerData.state_V_bias = res?.v_biases || state_V_bias;
 
             return {
-                weights: res.weights,
-                biases: res.biases,
+                weights: res?.weights || weights,
+                biases: res?.biases || biases,
             };
         };
     },
@@ -133,13 +133,13 @@ module.exports = {
 
 
             const res = ApplyRMSProp(weights, weightGrads, biases, biasGrads, sqAvg_weights, sqAvg_biases, learning_rate, epsilon, decayRate, batchSize, useBias, modelID, layerID);
-            layerData.sqAvg_weights = res.sqAvg_weights;
-            layerData.sqAvg_biases = res.sqAvg_biases;
+            layerData.sqAvg_weights = res?.sqAvg_weights || sqAvg_weights;
+            layerData.sqAvg_biases = res?.sqAvg_biases || sqAvg_biases;
             
             return {
-                weights: res.weights,
-                biases: res.biases,
-            }
+                weights: res?.weights || weights,
+                biases: res?.biases || biases,
+            };
         }
     }
 };

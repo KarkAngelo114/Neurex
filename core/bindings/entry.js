@@ -1064,15 +1064,24 @@ const positionalDenseBackward = (
 );
 
 /**
- * @param {Float32Array} delta 
- * @param {String} modelID  
- * @param {String} layerID 
-*/
-const cacheOutputLayerDelta = (delta, modelID, layerID) => {
+ * 
+ * @param {String} global_id 
+ * @param {String} local_id 
+ * @param {Float32Array} host_weight_buffer 
+ * @param {Float32Array} host_bias_buffer 
+ * @returns {{weights: Float32Array, biases: Float32Array}}
+ */
+const getWeightAndBiasesBuffer = (global_id, local_id, host_weight_buffer, host_bias_buffer) => {
 
-    if (addon && globalState().computeBackend === "opencl") addon.cacheOutputLayerDelta(delta, modelID, layerID);
+    const weights = functions?.getWeights(global_id, local_id, host_weight_buffer) || host_weight_buffer;
+    const biases = functions?.getBiases(global_id, local_id, host_bias_buffer) || host_bias_buffer;
 
+    return {
+        weights: weights,
+        biases: biases
+    }
 }
+
 
 module.exports = {
     init,
@@ -1143,7 +1152,7 @@ module.exports = {
     positionalDenseForward,
     positionalDenseBackward,
 
-    cacheOutputLayerDelta,
+    getWeightAndBiasesBuffer,
 
     derivatives: {
         relu: drelu,
