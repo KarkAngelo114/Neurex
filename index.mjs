@@ -11,7 +11,6 @@ export const {
     schedulers, // schedulers namespace
     applications, // applications namespace
     optimizers, // optimizers namespace
-    preprocesors, // preprocessors namespace (legacy spelling)
     preprocessors, // preprocessors namespace
     math, // math namespace
     datasets, // datasets namespace

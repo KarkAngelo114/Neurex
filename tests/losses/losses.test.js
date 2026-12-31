@@ -37,7 +37,7 @@ describe('SparseCategoricalCrossEntropy', () => {
     });
 
     test('honours ignore_index', () => {
-        const loss = losses.SparseCategoricalCrossEntropy(1);
+        const loss = losses.SparseCategoricalCrossEntropy([1]);
         const result = loss.run({
             predictions: new Float32Array([0.8, 0.2]),
             actuals: [0, 1]
@@ -51,7 +51,7 @@ describe('SparseCategoricalCrossEntropy', () => {
     });
 
     test('returns zero loss and delta when every target is ignored', () => {
-        const loss = losses.SparseCategoricalCrossEntropy(100);
+        const loss = losses.SparseCategoricalCrossEntropy([100]);
         const result = loss.run({
             predictions: new Float32Array([0.8, 0.2]),
             actuals: [100]

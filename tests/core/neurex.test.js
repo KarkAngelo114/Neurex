@@ -170,7 +170,7 @@ describe('manual training primitives', () => {
         const { predictions } = model.feedforward(new Float32Array([0.2, 0.5, 0.1]));
 
         const result = model.calculateLoss({
-            loss: losses.SparseCategoricalCrossEntropy(100),
+            loss: losses.SparseCategoricalCrossEntropy([100]),
             predictions,
             actuals: [100]
         });
@@ -284,7 +284,7 @@ describe('train()', () => {
             await model.train(
                 [[0.2, 0.5, 0.1]],
                 [[100]],
-                { loss: losses.SparseCategoricalCrossEntropy(100), epoch: 1 }
+                { loss: losses.SparseCategoricalCrossEntropy([100]), epoch: 1 }
             );
 
             expect(updateParams).not.toHaveBeenCalled();
@@ -550,14 +550,12 @@ describe('model config and metadata', () => {
 });
 
 describe('releaseMem()', () => {
-    test('currently throws ReferenceError: BooleanAvailability is not defined (defect logged)', () => {
+    test('releases model memory without throwing', () => {
         const restore = silenceConsole();
 
         try {
             const { model } = buildMLP();
-            // releaseMem() -> shutdown() in core/bindings/entry.js references
-            // BooleanAvailability without importing it. Logged in TEST_REPORT.txt.
-            expect(() => model.releaseMem()).toThrow(ReferenceError);
+            expect(() => model.releaseMem()).not.toThrow();
         } finally {
             restore();
         }

@@ -4,7 +4,7 @@
  */
 
 const nrx = require('../../index.js');
-const { split_dataset } = nrx.preprocesors;
+const { split_dataset } = nrx.preprocessors;
 
 describe('split_dataset()', () => {
     test('splits samples into train/test partitions at the requested ratio', async () => {

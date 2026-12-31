@@ -1,6 +1,10 @@
 const { positionalDenseBackward } = require('../../core/bindings/float32Ops');
 const positionalDense = require('../../layers/layer_functions/positionalDense');
-const { Neurex } = require('../../index.js');
+const nrx = require('../../index.js');
+const { Neurex } = nrx;
+
+// Bindings must be initialized before calling layer operations directly.
+nrx.utils.init();
 
 describe('positionalDenseBackward()', () => {
     test('projects deltas and accumulates shared gradients across timesteps', () => {

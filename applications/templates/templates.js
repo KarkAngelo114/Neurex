@@ -97,7 +97,7 @@ exports.vanillaRNN = (units_per_cell = 32, activation_function = "tanh") => {
 }
 
 
-exports.GPT_Block = (embedDim, seqLen, numHeads, autoReshape) => {
+exports.GPT_Block = (embedDim, seqLen, numHeads, autoReshape = true) => {
     if (
         !embedDim ||
         embedDim <= 0 ||

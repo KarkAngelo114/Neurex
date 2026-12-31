@@ -12,7 +12,7 @@ const {
     load_single_image,
     load_multiple_images,
     load_images_from_directory
-} = nrx.preprocesors;
+} = nrx.preprocessors;
 const { inTempDir, isFloat32Array, silenceConsole } = require('../helpers/testUtils');
 
 /**

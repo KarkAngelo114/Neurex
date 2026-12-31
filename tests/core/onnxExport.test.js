@@ -1,5 +1,5 @@
 /**
- * Public `Neurex.export_to_ONNX()` coverage: supported dense export and the
+ * Public `beta.exportToOnnx()` coverage: supported dense export and the
  * documented rejection for layers without an ONNX translator.
  */
 
@@ -10,7 +10,7 @@ const nrx = require('../../index.js');
 const { Neurex, Layers } = nrx;
 const { inTempDir, silenceConsole } = require('../helpers/testUtils');
 
-describe('export_to_ONNX()', () => {
+describe('beta.exportToOnnx()', () => {
     test('writes a .onnx file for a supported dense model', async () => {
         await inTempDir(async (dir) => {
             const restore = silenceConsole();
@@ -26,7 +26,7 @@ describe('export_to_ONNX()', () => {
                 ]);
                 model.configure({});
 
-                await model.export_to_ONNX('dense-model');
+                await nrx.beta.exportToOnnx(model.get_model_config(), 'dense-model');
 
                 const onnxPath = path.join(dir, 'dense-model.onnx');
                 expect(fs.existsSync(onnxPath)).toBe(true);
@@ -52,7 +52,7 @@ describe('export_to_ONNX()', () => {
                 ]);
                 model.configure({});
 
-                await expect(model.export_to_ONNX('rnn-model'))
+                await expect(nrx.beta.exportToOnnx(model.get_model_config(), 'rnn-model'))
                     .rejects.toThrow(/not supported yet/);
             } finally {
                 restore();
@@ -61,6 +61,7 @@ describe('export_to_ONNX()', () => {
     });
 
     test('rejects when the model has no layers', async () => {
-        await expect(new Neurex().export_to_ONNX('empty')).rejects.toThrow(/no layers/);
+        await expect(nrx.beta.exportToOnnx(new Neurex().get_model_config(), 'empty'))
+            .rejects.toThrow(/no layers/);
     });
 });

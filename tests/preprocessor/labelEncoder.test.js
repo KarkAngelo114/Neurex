@@ -1,10 +1,10 @@
 /**
- * Public label-encoding utilities exposed under the `preprocesors` namespace.
+ * Public label-encoding utilities exposed under the `preprocessors` namespace.
  * All three helpers are async.
  */
 
 const nrx = require('../../index.js');
-const { OneHotEncoded, IntegerLabeling, BinaryLabeling } = nrx.preprocesors;
+const { OneHotEncoded, IntegerLabeling, BinaryLabeling } = nrx.preprocessors;
 
 describe('OneHotEncoded()', () => {
     test('encodes string labels as one-hot vectors', async () => {

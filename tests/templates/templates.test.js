@@ -19,14 +19,15 @@ describe('template shapes', () => {
         expect(layers.every((layer) => layer.layer_size === 5)).toBe(true);
     });
 
-    test('simpleCNN() returns four extractor layers plus three dense layers', () => {
+    test('simpleCNN() returns four extractor layers, a flatten reshape and three dense layers', () => {
         const full = templates.simpleCNN();
         const headless = templates.simpleCNN(true);
 
-        expect(full).toHaveLength(7);
+        expect(full).toHaveLength(8);
         expect(headless).toHaveLength(4);
         expect(full.filter((layer) => layer.layer_name === 'Convolutional Layer')).toHaveLength(2);
         expect(full.filter((layer) => layer.layer_name === 'Max Pooling')).toHaveLength(2);
+        expect(full.filter((layer) => layer.layer_name === 'Reshape')).toHaveLength(1);
     });
 
     test('VGG16() returns the expected 20-layer configuration', () => {

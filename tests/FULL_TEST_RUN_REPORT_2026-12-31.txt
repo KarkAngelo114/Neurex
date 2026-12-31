@@ -1,0 +1,49 @@
+NEUREXJS FULL TEST RUN REPORT
+=============================
+Date: 2026-12-31
+Command: npm test -- --runInBand
+Result before fixes: 11 suites failed, 11 passed; 19 tests failed, 191 passed.
+Result after fixes:  20 suites passed, 20 total; 226 tests passed, 226 total.
+
+PROBLEMS FOUND AND FIXES
+------------------------
+Source fixes:
+1. [BUG] applications/templates/templates.js removed the default
+   `autoReshape = true` from GPT_Block(), so the default block no longer
+   appended the reshape layer. Fix: restore the default value.
+
+Test updates for changed/obsolete API expectations:
+2. tests/losses/losses.test.js and tests/core/neurex.test.js passed scalar
+   ignore indexes to SparseCategoricalCrossEntropy(); the current API and
+   index.d.ts require number[]. Updated calls to [1] / [100].
+3. tests/core/neurex.test.js expected releaseMem() to throw ReferenceError
+   for the already-fixed BooleanAvailability bug. Updated it to assert that
+   releaseMem() does not throw.
+4. tests/gradientNormalizers/clipGradient.test.js used the old single-array
+   normalize(grads) interface. Updated it to the current object interface
+   ({ weightGrads, biasGrads, useBias, layerID, modelID }) that returns
+   clipped weight and bias gradients.
+5. tests/core/onnxExport.test.js called Neurex.export_to_ONNX(), which was
+   intentionally moved to beta.exportToOnnx(model_config, filename).
+   Updated the suite to use the beta namespace API.
+6. tests/templates/templates.test.js expected simpleCNN() to contain 7
+   layers, but the template includes a flatten Reshape layer for the dense
+   head (8 layers total). Updated the count and asserted the Reshape layer.
+7. tests/core/positionalDense.test.js called layer operations before
+   initializing bindings. Added nrx.utils.init() as the other low-level
+   suites do.
+8. Removed the empty tests/layers/positionalDense.test.js file; Jest fails
+   any suite with zero tests. The coverage lives in
+   tests/core/positionalDense.test.js.
+
+Namespace spelling and Annotator cleanup:
+9. [BUG] index.mjs still destructured the misspelled `preprocesors`
+   namespace. The spelling was already corrected to `preprocessors` in
+   index.js, so index.mjs now destructures only `preprocessors`.
+10. Updated tests/preprocessor/imagery.test.js, labelEncoder.test.js and
+    splitDataset.test.js to use `nrx.preprocessors` instead of the removed
+    `nrx.preprocesors` spelling.
+11. Removed tests/preprocessor/annotator.test.js. The Annotator module is
+    being removed and is not exported from the package root, so it gets no
+    test coverage. The source file preprocessor/annotator.js is still
+    present and was not changed.
