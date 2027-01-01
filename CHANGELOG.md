@@ -1,4 +1,4 @@
-# v1.0.0 (Latest)
+# v2.0.0 (Latest)
 ### What's New
 - Added `recurrentCell` to support RNN modeling. See [updated docs](https://neurex-documentation.vercel.app/javascript-nodejs#recurrent-cell) for more info.
 - Added `transConv` layer. See [updated docs](https://neurex-documentation.vercel.app/javascript-nodejs#transpose-conv) for more info.
@@ -11,7 +11,7 @@
 - Added `positionalDense`. See [updated docs](https://neurex-documentation.vercel.app/javascript-nodejs#positional-dense) for more info.
 - Added learning rate schedulers.
 - Added auto-switching feature via `configure()` method for optimizer switching amidst model training. See [here](https://neurex-documentation.vercel.app/javascript-nodejs#configure)
-- You can now add you own optimizers and learning rate scheduler. See the latest documentation about [optimizers](https://neurex-documentation.vercel.app/javascript-nodejs#optimizers), and [lr_schedulers](https://neurex-documentation.vercel.app/javascript-nodejs#schedulers), and how to plug in your own.
+- You can now add your own optimizers and learning rate scheduler. See the latest documentation about [optimizers](https://neurex-documentation.vercel.app/javascript-nodejs#optimizers), and [lr_schedulers](https://neurex-documentation.vercel.app/javascript-nodejs#schedulers), and how to plug in your own.
 - Added plugins for visualizer tools. Built-in visualizers are `lossVisualizer()`, `lossLandscapeVisualizer()`, and `modelVisualizer()`
 - Exposed core training primitives methods that makes up the existing high-level API `train()` method: `setParams()`, `feedforward()`, `calculateLoss()`, `backpropagation()`, `updateParams()`, and `zeroGrads()`. With these exposed methods. Writing custom training loops is now possible for advance users. See [updated docs](https://neurex-documentation.vercel.app/javascript-nodejs#neurex) for more info.
 - Now can export trained `nrx` models to ONNX (`.onnx`) using the `exportToOnnx()` module. (_Note: Not all layer types might get supported._)
@@ -45,14 +45,12 @@
 |`devices`| For finding dedicated GPU devices. |
 |`losses`| loss function modules |
 |`beta`| Mostly APIs that are subject to change/s but made available for public use.|
-|`utils`| Utility functions |
-
 
 ### Breaking Changes
 - because the `optimizer` property when setting config can only now accepts factory functions rather than string name of an optimizer, any training scripts that uses the same config will break.
 - supported model version has been bumped to `NRX4`. Old models cannot be loaded. 
 - due to arrangement of arguments on `connectedLayer()`, ensure that your training script/s also follows the format.
-- due to changes on the `train()` mehtod, ensure that your training script will follow the updated implementaton.
+- due to changes on the `train()` method, ensure that your training script will follow the updated implementaton.
 
 
 # v0.0.9

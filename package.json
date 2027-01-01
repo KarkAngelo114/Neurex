@@ -1,7 +1,7 @@
 {
   "name": "neurex",
-  "version": "1.0.0",
-  "description": "⚡GPU-Accelerated deep learning framework in NodeJS⚡",
+  "version": "2.0.0",
+  "description": "Dedicated deeep learning framework for NodeJS",
   "keywords": [
     "Neural Networks",
     "ANNs",
